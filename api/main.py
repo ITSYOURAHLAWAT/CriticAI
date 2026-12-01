@@ -63,12 +63,20 @@ app = FastAPI(
 
 
 # ── CORS ──────────────────────────────────────────────────────────────────────
-# Allow all origins unconditionally — the app is a public demo tool.
-# Using allow_origins=["*"] disables credentials, which is fine here.
+# Explicitly allow production Vercel domain, Vercel preview URLs, and localhost
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=False,
+    allow_origins=[
+        "https://critic-ai-app.vercel.app",
+        "http://localhost:5173",
+        "http://localhost:3000",
+        "http://localhost:8000",
+        "http://127.0.0.1:5173",
+        "http://127.0.0.1:3000",
+        "http://127.0.0.1:8000",
+    ],
+    allow_origin_regex=r"^(https://.*\.vercel\.app|https?://(localhost|127\.0\.0\.1)(:\d+)?)$",
+    allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
     expose_headers=["*"],
@@ -134,10 +142,15 @@ async def startup_event():
     model_name = os.environ.get("CRITICAI_MODEL", "gpt-4o")
     chroma_host = os.environ.get("CHROMA_HOST", "localhost")
     use_http = chroma_host != "localhost" or os.environ.get("CHROMA_USE_HTTP", "false").lower() == "true"
-    try:
-        CriticAIOrchestrator(model_name=model_name, use_chroma_http=use_http)
-    except Exception as exc:
-        print(f"WARNING: Startup pre-warm failed: {exc}")
+
+    def _prewarm():
+        try:
+            CriticAIOrchestrator(model_name=model_name, use_chroma_http=use_http)
+        except Exception as exc:
+            print(f"WARNING: Startup pre-warm failed: {exc}")
+
+    # Run pre-warm in a background thread so /health responds immediately on cold starts
+    threading.Thread(target=_prewarm, daemon=True).start()
 
 
 # ─── Core routes ─────────────────────────────────────────────────────────────
@@ -161,7 +174,7 @@ async def root():
 
 @app.get("/health")
 async def health():
-    return {"status": "healthy", "service": "criticai"}
+    return {"status": "ok"}
 
 
 # ─── SSE Streaming Evaluation ─────────────────────────────────────────────────

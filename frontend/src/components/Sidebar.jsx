@@ -47,7 +47,7 @@ const NAV_GROUPS = [
   },
 ]
 
-export default function Sidebar({ apiOnline }) {
+export default function Sidebar({ apiStatus = 'waking', onRetryApi }) {
   const [alerts, setAlerts] = useState({ usage: false, regression: false })
 
   useEffect(() => {
@@ -189,21 +189,54 @@ export default function Sidebar({ apiOnline }) {
           style={{ background: 'var(--bg-elevated)' }}
         >
           <span
-            className="w-1.5 h-1.5 rounded-full shrink-0"
+            className={`w-2 h-2 rounded-full shrink-0 ${apiStatus === 'waking' ? 'animate-pulse' : ''}`}
             style={{
-              background: apiOnline === null ? '#f59e0b' : apiOnline ? '#22c55e' : '#ef4444',
-              boxShadow: apiOnline ? '0 0 6px #22c55e' : apiOnline === null ? '0 0 6px #f59e0b' : 'none',
-              animation: 'pulse-dot 1.5s ease-in-out infinite',
+              background:
+                apiStatus === 'connected'
+                  ? '#22c55e'
+                  : apiStatus === 'waking'
+                  ? '#f59e0b'
+                  : '#ef4444',
+              boxShadow:
+                apiStatus === 'connected'
+                  ? '0 0 6px #22c55e'
+                  : apiStatus === 'waking'
+                  ? '0 0 6px #f59e0b'
+                  : 'none',
+              animation: apiStatus === 'waking' ? 'pulse-dot 1.2s ease-in-out infinite' : 'none',
             }}
           />
           <div className="flex-1 min-w-0">
-            <div className="text-[11px] font-medium text-slate-400 truncate">
-              {apiOnline === null ? 'Waking API...' : apiOnline ? 'API Online' : 'API Offline'}
+            <div
+              className="text-[11px] font-medium truncate"
+              style={{
+                color:
+                  apiStatus === 'connected'
+                    ? '#4ade80'
+                    : apiStatus === 'waking'
+                    ? '#fbbf24'
+                    : '#f87171',
+              }}
+            >
+              {apiStatus === 'connected'
+                ? 'Connected'
+                : apiStatus === 'waking'
+                ? 'Waking up API...'
+                : 'API Offline'}
             </div>
             <div className="text-[9px] text-slate-500 font-mono-crisp truncate">
               {API_BASE.includes('onrender.com') ? 'render cloud' : API_BASE.replace(/^https?:\/\//, '')}
             </div>
           </div>
+          {apiStatus === 'offline' && onRetryApi && (
+            <button
+              type="button"
+              onClick={onRetryApi}
+              className="shrink-0 px-2 py-1 rounded-lg text-[10px] font-semibold bg-red-500/15 text-red-400 border border-red-500/30 hover:bg-red-500/25 transition-colors cursor-pointer"
+            >
+              Retry
+            </button>
+          )}
         </div>
         <div className="text-center mt-2 text-[9px] text-slate-600">v1.0.0</div>
       </div>

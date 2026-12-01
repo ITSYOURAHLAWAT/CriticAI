@@ -25,7 +25,7 @@ import axios from 'axios'
 import toast from 'react-hot-toast'
 
 function AppShell() {
-  const [apiOnline, setApiOnline] = useState(null)
+  const [apiStatus, setApiStatus] = useState('waking') // 'connected' | 'waking' | 'offline'
   const [rightPanelOpen, setRightPanelOpen] = useState(false)
   const [cmdOpen, setCmdOpen] = useState(false)
   const [evalHistory, setEvalHistory] = useState(() => {
@@ -33,26 +33,61 @@ function AppShell() {
   })
   const navigate = useNavigate()
   const seenWarnings = React.useRef(new Set())
+  const wakeStartRef = React.useRef(null)
+  const retryTimerRef = React.useRef(null)
+  const mountedRef = React.useRef(true)
 
-  // Health poll with 60s timeout to support Render free tier cold starts
-  const checkHealth = useCallback(async (isRetry = false) => {
+  // Health poll with automatic 4s retries for up to 75s to handle Render free-tier cold starts
+  const runHealthCheck = useCallback(async (isWakeCycle = false) => {
+    if (!mountedRef.current) return
+    if (retryTimerRef.current) {
+      clearTimeout(retryTimerRef.current)
+      retryTimerRef.current = null
+    }
+    if (!isWakeCycle || wakeStartRef.current === null) {
+      wakeStartRef.current = Date.now()
+    }
+
     try {
-      await axios.get(`${API_BASE}/health`, { timeout: 60000 })
-      setApiOnline(true)
+      await axios.get(`${API_BASE}/health`, { timeout: 10000 })
+      if (!mountedRef.current) return
+      wakeStartRef.current = null
+      setApiStatus('connected')
     } catch {
-      setApiOnline(false)
-      // Retry once after 6 seconds if Render is still spinning up
-      if (!isRetry) {
-        setTimeout(() => checkHealth(true), 6000)
+      if (!mountedRef.current) return
+      const elapsed = Date.now() - wakeStartRef.current
+      if (elapsed < 75000) {
+        setApiStatus('waking')
+        retryTimerRef.current = setTimeout(() => {
+          runHealthCheck(true)
+        }, 4000)
+      } else {
+        wakeStartRef.current = null
+        setApiStatus('offline')
       }
     }
   }, [])
 
+  const retryApi = useCallback(() => {
+    wakeStartRef.current = Date.now()
+    setApiStatus('waking')
+    runHealthCheck(true)
+  }, [runHealthCheck])
+
   useEffect(() => {
-    checkHealth()
-    const id = setInterval(() => checkHealth(), 30000)
-    return () => clearInterval(id)
-  }, [checkHealth])
+    mountedRef.current = true
+    runHealthCheck(true)
+    const id = setInterval(() => {
+      if (wakeStartRef.current === null) {
+        runHealthCheck(true)
+      }
+    }, 30000)
+    return () => {
+      mountedRef.current = false
+      clearInterval(id)
+      if (retryTimerRef.current) clearTimeout(retryTimerRef.current)
+    }
+  }, [runHealthCheck])
 
   // Poll usage warnings every 60s
   const checkWarnings = useCallback(async () => {
@@ -131,7 +166,7 @@ function AppShell() {
 
   return (
     <div className="flex h-screen overflow-hidden" style={{ background: 'var(--bg-base)' }}>
-      <Sidebar apiOnline={apiOnline} />
+      <Sidebar apiStatus={apiStatus} onRetryApi={retryApi} />
       <div className="flex flex-col flex-1 min-w-0">
         <TopBar onSearchOpen={() => setCmdOpen(true)} />
         <main className="flex-1 overflow-y-auto">
