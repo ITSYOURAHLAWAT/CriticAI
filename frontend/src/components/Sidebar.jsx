@@ -47,7 +47,7 @@ const NAV_GROUPS = [
   },
 ]
 
-export default function Sidebar({ apiStatus = 'waking', onRetryApi }) {
+export default function Sidebar({ apiStatus = 'waking', lastApiError = null, onRetryApi }) {
   const [alerts, setAlerts] = useState({ usage: false, regression: false })
 
   useEffect(() => {
@@ -187,6 +187,7 @@ export default function Sidebar({ apiStatus = 'waking', onRetryApi }) {
         <div
           className="flex items-center gap-2 px-3 py-2 rounded-xl"
           style={{ background: 'var(--bg-elevated)' }}
+          title={lastApiError ? `${API_BASE} — ${lastApiError}` : API_BASE}
         >
           <span
             className={`w-2 h-2 rounded-full shrink-0 ${apiStatus === 'waking' ? 'animate-pulse' : ''}`}
@@ -225,8 +226,13 @@ export default function Sidebar({ apiStatus = 'waking', onRetryApi }) {
                 : 'API Offline'}
             </div>
             <div className="text-[9px] text-slate-500 font-mono-crisp truncate">
-              {API_BASE.includes('onrender.com') ? 'render cloud' : API_BASE.replace(/^https?:\/\//, '')}
+              {API_BASE.replace(/^https?:\/\//, '')}
             </div>
+            {apiStatus !== 'connected' && lastApiError && (
+              <div className="text-[9px] text-amber-400/90 truncate" title={lastApiError}>
+                {lastApiError}
+              </div>
+            )}
           </div>
           {apiStatus === 'offline' && onRetryApi && (
             <button

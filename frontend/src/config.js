@@ -1,8 +1,14 @@
 // Central API configuration
 // In development: uses localhost:8000
 // In production (Vercel): reads VITE_API_URL environment variable set to your Render backend URL
-const rawApiUrl = (import.meta.env.VITE_API_URL || '').trim()
-export const API_BASE = (rawApiUrl || 'http://localhost:8000').replace(/\/+$/, '')
+function normalizeApiBase(rawValue) {
+  const trimmed = (rawValue || '').trim().replace(/\/+$/, '')
+  if (!trimmed) return 'http://localhost:8000'
+  if (/^https?:\/\//i.test(trimmed)) return trimmed
+  return `https://${trimmed}`
+}
+
+export const API_BASE = normalizeApiBase(import.meta.env.VITE_API_URL)
 
 // Evaluation history stored in localStorage
 export const HISTORY_KEY = 'criticai_eval_history'

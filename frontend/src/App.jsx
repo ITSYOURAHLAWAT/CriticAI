@@ -24,8 +24,23 @@ import { API_BASE, HISTORY_KEY } from './config'
 import axios from 'axios'
 import toast from 'react-hot-toast'
 
+function classifyHealthError(err) {
+  if (!err) return 'Unknown error'
+  if (err.code === 'ECONNABORTED' || /timeout/i.test(err.message || '')) {
+    return 'Timeout (>15s)'
+  }
+  if (err.response) {
+    return `HTTP ${err.response.status}`
+  }
+  if (err.request || /network/i.test(err.message || '')) {
+    return 'Network / CORS error'
+  }
+  return err.message || 'Connection failed'
+}
+
 function AppShell() {
   const [apiStatus, setApiStatus] = useState('waking') // 'connected' | 'waking' | 'offline'
+  const [lastApiError, setLastApiError] = useState(null)
   const [rightPanelOpen, setRightPanelOpen] = useState(false)
   const [cmdOpen, setCmdOpen] = useState(false)
   const [evalHistory, setEvalHistory] = useState(() => {
@@ -37,7 +52,7 @@ function AppShell() {
   const retryTimerRef = React.useRef(null)
   const mountedRef = React.useRef(true)
 
-  // Health poll with automatic 4s retries for up to 75s to handle Render free-tier cold starts
+  // Health poll with automatic 4s retries for up to 120s to handle Render free-tier cold starts
   const runHealthCheck = useCallback(async (isWakeCycle = false) => {
     if (!mountedRef.current) return
     if (retryTimerRef.current) {
@@ -49,14 +64,16 @@ function AppShell() {
     }
 
     try {
-      await axios.get(`${API_BASE}/health`, { timeout: 10000 })
+      await axios.get(`${API_BASE}/health`, { timeout: 15000 })
       if (!mountedRef.current) return
       wakeStartRef.current = null
+      setLastApiError(null)
       setApiStatus('connected')
-    } catch {
+    } catch (err) {
       if (!mountedRef.current) return
+      setLastApiError(classifyHealthError(err))
       const elapsed = Date.now() - wakeStartRef.current
-      if (elapsed < 75000) {
+      if (elapsed < 120000) {
         setApiStatus('waking')
         retryTimerRef.current = setTimeout(() => {
           runHealthCheck(true)
@@ -70,6 +87,7 @@ function AppShell() {
 
   const retryApi = useCallback(() => {
     wakeStartRef.current = Date.now()
+    setLastApiError(null)
     setApiStatus('waking')
     runHealthCheck(true)
   }, [runHealthCheck])
@@ -166,7 +184,7 @@ function AppShell() {
 
   return (
     <div className="flex h-screen overflow-hidden" style={{ background: 'var(--bg-base)' }}>
-      <Sidebar apiStatus={apiStatus} onRetryApi={retryApi} />
+      <Sidebar apiStatus={apiStatus} lastApiError={lastApiError} onRetryApi={retryApi} />
       <div className="flex flex-col flex-1 min-w-0">
         <TopBar onSearchOpen={() => setCmdOpen(true)} />
         <main className="flex-1 overflow-y-auto">
