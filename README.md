@@ -1,224 +1,216 @@
-# CriticAI — Multi-Agent LLM Evaluation System
-
 <div align="center">
 
-[![Live Demo](https://img.shields.io/badge/🚀%20Live%20Demo-critic--ai--application.vercel.app-7c3aed?style=for-the-badge&logo=vercel&logoColor=white)](https://critic-ai-application.vercel.app)
-[![Backend API](https://img.shields.io/badge/⚙️%20Backend%20API-criticai--backend.onrender.com-10b981?style=for-the-badge&logo=render&logoColor=white)](https://criticai-backend.onrender.com/docs)
-[![GitHub](https://img.shields.io/badge/GitHub-ITSYOURAHLAWAT%2FCriticAI-181717?style=for-the-badge&logo=github)](https://github.com/ITSYOURAHLAWAT/CriticAI)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
-[![Python](https://img.shields.io/badge/Python-3.11+-3776ab?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
-[![React](https://img.shields.io/badge/React-18+-61dafb?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
+<picture>
+  <img src="docs/hero.svg" alt="CriticAI — Multi-Agent LLM Evaluation System" width="100%" />
+</picture>
 
-**A production-ready, multi-agent LLM evaluation platform. Run automated tests across AI models, benchmark performance, detect regressions, and get rich analytics — entirely free.**
+<br /><br />
 
-[🌐 Open Live App](https://critic-ai-application.vercel.app) · [📖 API Docs](https://criticai-backend.onrender.com/docs) · [🐛 Report Bug](https://github.com/ITSYOURAHLAWAT/CriticAI/issues)
+[![Live App](https://img.shields.io/badge/LIVE_APP-critic--ai--application.vercel.app-7C3AED?style=for-the-badge&logo=vercel&logoColor=white)](https://critic-ai-application.vercel.app)
+[![API Docs](https://img.shields.io/badge/API_DOCS-criticai--backend.onrender.com-10B981?style=for-the-badge&logo=render&logoColor=white)](https://criticai-backend.onrender.com/docs)
+[![License](https://img.shields.io/badge/LICENSE-MIT-1E293B?style=for-the-badge)](LICENSE)
+[![Python](https://img.shields.io/badge/PYTHON-3.11+-1E293B?style=for-the-badge&logo=python&logoColor=3776AB)](https://www.python.org/)
+[![React](https://img.shields.io/badge/REACT-18+-1E293B?style=for-the-badge&logo=react&logoColor=61DAFB)](https://react.dev/)
+
+<p align="center">
+  <a href="https://critic-ai-application.vercel.app"><strong>Launch App</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://criticai-backend.onrender.com/docs"><strong>API Reference</strong></a>
+  &nbsp;·&nbsp;
+  <a href="#architecture"><strong>Architecture</strong></a>
+  &nbsp;·&nbsp;
+  <a href="#quick-start"><strong>Quick Start</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/ITSYOURAHLAWAT/CriticAI/issues"><strong>Issues</strong></a>
+</p>
 
 </div>
 
 ---
 
-![CriticAI Dashboard Preview](docs/preview.png)
+<div align="center">
+  <img src="docs/preview.png" alt="CriticAI Dashboard Preview" width="100%" />
+  <br />
+  <sub>Real-time evaluation dashboard with SSE streaming, pass-rate analytics, red-teaming, and model cards.</sub>
+</div>
 
 ---
 
-## Table of Contents
+## Why CriticAI?
 
-- [What is CriticAI?](#what-is-criticai)
-- [Key Features](#key-features)
-- [Live Deployment](#live-deployment)
-- [Architecture Overview](#architecture-overview)
-- [Getting Started (Local Dev)](#getting-started-local-dev)
-- [Usage](#usage)
-- [Contributing](#contributing)
-- [Roadmap](#roadmap)
-- [License](#license)
+Most LLM evaluation tools require paid SaaS seats or manual scripts. **CriticAI** gives you an autonomous, multi-agent evaluation studio that runs end-to-end on free-tier infrastructure.
 
----
-
-## What is CriticAI?
-
-**CriticAI** is a full-stack, end-to-end framework for evaluating Large Language Models (LLMs) automatically. It orchestrates a team of specialized AI agents to:
-
-1. **Generate** diverse test cases across categories (reasoning, coding, math, summarization, red-team).
-2. **Evaluate** model responses using scoring agents with customizable rubrics.
-3. **Benchmark** multiple models side-by-side in A/B tests and regression checks.
-4. **Report** rich analytics — pass rates, token usage, latency, model cards — through a premium dark-themed dashboard.
-5. **Stream** evaluation progress in real-time via Server-Sent Events (SSE).
-
-Built with **Python 3.11 + FastAPI** (backend) and **React 18 + Vite** (frontend), deployed free on **Render** + **Vercel**.
-
----
-
-## Key Features
-
-| Feature | Description |
-|---------|-------------|
-| 🤖 **Multi-Agent Orchestration** | LangGraph-powered agents for test generation, evaluation, red-teaming, and reporting |
-| 🔄 **Real-time Streaming** | Live SSE-based progress updates during evaluations |
-| 📊 **Rich Analytics Dashboard** | Pass rates, model comparisons, A/B tests, regression detection |
-| 🏃 **Batch Queue** | Queue multiple evaluations and run them in parallel |
-| 🎯 **Playground** | Interactive single-prompt tester with side-by-side model comparison |
-| 🛡️ **Red Team Mode** | Adversarial testing to discover model failure modes |
-| 📋 **Model Cards** | Auto-generated performance snapshots per model |
-| 🔌 **Multi-Provider** | Groq, Gemini, OpenAI, Ollama — all free tiers supported |
-| 📁 **Template Library** | Reusable evaluation templates for common tasks |
-| 📈 **Token Usage Tracking** | Monitor API costs across providers |
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <h3>🤖 Multi-Agent Graph</h3>
+      <p>LangGraph orchestrates specialized agents for test generation, adversarial red-teaming, scoring, benchmarking, and reporting.</p>
+    </td>
+    <td width="33%" valign="top">
+      <h3>⚡ Live SSE Streaming</h3>
+      <p>Watch evaluations execute stage-by-stage in real time over Server-Sent Events without polling.</p>
+    </td>
+    <td width="33%" valign="top">
+      <h3>💸 Zero-Cost Stack</h3>
+      <p>Built for free-tier LLM providers (Groq, Google Gemini, local Ollama) and hosted free on Vercel + Render.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top">
+      <h3>⚔️ A/B & Regression</h3>
+      <p>Compare models head-to-head, detect score regressions automatically, and track historical trends.</p>
+    </td>
+    <td width="33%" valign="top">
+      <h3>🛡️ Red-Team Mode</h3>
+      <p>Probe models with adversarial prompts to surface safety, hallucination, and instruction-following gaps.</p>
+    </td>
+    <td width="33%" valign="top">
+      <h3>📊 Model Cards & Costs</h3>
+      <p>Generate structured model cards, inspect token usage, and queue batch runs from one command-palette UI.</p>
+    </td>
+  </tr>
+</table>
 
 ---
 
 ## Live Deployment
 
-| Component | URL | Platform |
-|-----------|-----|----------|
-| 🌐 **Frontend** | [https://critic-ai-application.vercel.app](https://critic-ai-application.vercel.app) | Vercel (Free) |
-| ⚙️ **Backend API** | [https://criticai-backend.onrender.com](https://criticai-backend.onrender.com) | Render (Free) |
-| 📖 **API Docs** | [https://criticai-backend.onrender.com/docs](https://criticai-backend.onrender.com/docs) | Render (Free) |
+| Surface | URL | Platform |
+|---|---|---|
+| **Web Studio** | [critic-ai-application.vercel.app](https://critic-ai-application.vercel.app) | Vercel |
+| **Backend API** | [criticai-backend.onrender.com](https://criticai-backend.onrender.com) | Render |
+| **OpenAPI Docs** | [criticai-backend.onrender.com/docs](https://criticai-backend.onrender.com/docs) | Render |
 
 > [!NOTE]
-> The backend runs on Render's free tier, which **spins down after 15 minutes of inactivity**. The first request after a sleep period may take 20–50 seconds to respond while Render wakes the service. Subsequent requests are fast.
+> The backend runs on Render's free tier, which spins down after 15 minutes of inactivity. On a cold start, the frontend automatically retries health checks for up to 120 seconds while Render wakes the instance.
 
 ---
 
-## Architecture Overview
+## Architecture
 
-```
-┌────────────────────────────────────┐
-│   Frontend (React 18 + Vite)       │  ← Vercel
-│   └─ /frontend/src/pages/          │
-│      Dashboard, Playground, etc.   │
-├────────────────────────────────────┤
-│   API Layer (FastAPI + uvicorn)    │  ← Render
-│   └─ /api/main.py                  │
-├────────────────────────────────────┤
-│   Agent Orchestration (LangGraph)  │
-│   ├─ orchestrator/graph.py         │
-│   ├─ agents/test_generator.py      │
-│   ├─ agents/evaluator_agent.py     │
-│   ├─ agents/red_team_agent.py      │
-│   └─ agents/reporter_agent.py      │
-├────────────────────────────────────┤
-│   RAG Layer (ChromaDB)             │
-│   └─ rag/chroma_store.py           │
-├────────────────────────────────────┤
-│   Database (SQLite)                │
-│   └─ criticai.db                   │
-└────────────────────────────────────┘
+```mermaid
+flowchart LR
+    UI["React 18 + Vite Studio<br/>(Vercel)"] <-->|"REST + SSE Stream"| API["FastAPI Server<br/>(api/main.py · Render)"]
+    API --> ORCH["CriticAIOrchestrator<br/>(orchestrator/graph.py)"]
+
+    subgraph Agents["LangGraph Agent Pipeline"]
+        direction TB
+        TG["TestGeneratorAgent"] --> RT["RedTeamAgent"]
+        RT --> EV["EvaluatorAgent"]
+        EV --> BM["BenchmarkAgent"]
+        BM --> DT["DetectorAgent"]
+        DT --> RP["ReporterAgent"]
+    end
+
+    ORCH --> Agents
+    Agents --> LLM["LLM Providers<br/>Groq · Gemini · Ollama"]
+    API --> DB[("SQLite<br/>criticai.db")]
+    ORCH --> RAG[("ChromaDB<br/>rag/chroma_store.py")]
 ```
 
 ---
 
-## Getting Started (Local Dev)
+## Quick Start
 
-### Prerequisites
-
-- **Python 3.11+**
-- **Node.js 18+**
-- **Git**
-
-### 1. Clone the repo
+### 1. Clone & Install Backend
 
 ```bash
 git clone https://github.com/ITSYOURAHLAWAT/CriticAI.git
 cd CriticAI
-```
 
-### 2. Backend setup
-
-```bash
-# Create and activate a virtual environment
 python -m venv .venv
-.venv\Scripts\activate        # Windows
-# source .venv/bin/activate   # macOS / Linux
+# Windows: .venv\Scripts\activate
+# macOS/Linux: source .venv/bin/activate
 
-# Install Python dependencies
 pip install -r requirements.txt
-
-# Copy the environment template and add your API keys
-copy .env.example .env
-# Edit .env and add: GROQ_API_KEY, GEMINI_API_KEY (both free, no card needed)
+cp .env.example .env
 ```
 
-### 3. Start the backend
+### 2. Configure Free API Keys
+
+Add at least one provider key to `.env`:
+
+| Provider | Where to Get a Key | Cost |
+|---|---|---|
+| **Groq** | [console.groq.com](https://console.groq.com) | Free tier (no card) |
+| **Gemini** | [aistudio.google.com](https://aistudio.google.com) | Free tier (no card) |
+| **Ollama** | [ollama.com](https://ollama.com) | Free local runtime |
+
+### 3. Run Backend & Frontend
 
 ```bash
-uvicorn api.main:app --reload --host 127.0.0.1 --port 8000
-# API docs: http://127.0.0.1:8000/docs
+# Start FastAPI backend
+uvicorn api.main:app --reload
 ```
 
-### 4. Frontend setup (new terminal)
-
 ```bash
+# In a second terminal, install and start the React studio
 cd frontend
 npm install
 npm run dev
-# App runs at http://localhost:5173
 ```
 
-### Free API Keys
+<details>
+<summary><strong>📁 Project Structure</strong></summary>
 
-| Provider | URL | Free Tier |
-|----------|-----|-----------|
-| Groq | [console.groq.com](https://console.groq.com) | ✅ No card needed |
-| Gemini | [aistudio.google.com](https://aistudio.google.com) | ✅ No card needed |
-| Ollama | [ollama.com](https://ollama.com) | ✅ Local, fully free |
+```text
+CriticAI/
+├── api/main.py                 # FastAPI routes, CORS, SSE streaming endpoints
+├── orchestrator/graph.py       # LangGraph multi-agent orchestration pipeline
+├── agents/                     # Test generator, red-team, evaluator, detector, reporter
+├── rag/                        # ChromaDB vector store & retriever
+├── frontend/
+│   ├── src/pages/              # Dashboard, RunEvaluation, Playground, ABTest, Regression, etc.
+│   ├── src/components/         # Sidebar, TopBar, CommandPalette (Ctrl+K), UI primitives
+│   └── src/config.js           # Dynamic VITE_API_URL configuration
+├── ab_tester.py                # Head-to-head A/B evaluation engine
+├── batch_queue.py              # Background batch evaluation queue
+├── regression.py               # Regression detection & alerting
+├── model_card.py               # Automated model card generator
+├── usage_tracker.py            # Token & provider usage analytics
+├── cli.py                      # CLI runner
+├── render.yaml                 # Render deployment blueprint
+└── DEPLOYMENT.md               # Step-by-step cloud deployment guide
+```
 
----
+</details>
 
-## Usage
-
-### Run your first evaluation
-
-1. Open the app → click **"Run Evaluation"** in the sidebar.
-2. Enter a model name (e.g. `mixtral-8x7b-32768`), select provider `Groq`.
-3. Choose a test category (e.g. `reasoning`) and number of tests.
-4. Click **"Run Evaluation"** — watch results stream in real-time!
-
-### CLI Commands
+<details>
+<summary><strong>⌨️ CLI Reference</strong></summary>
 
 | Command | Description |
-|---------|-------------|
-| `python cli.py test` | Run all tests and generate a report |
-| `python cli.py report --format html` | Generate an HTML report |
-| `python cli.py serve` | Start the FastAPI backend |
-| `python cli.py --help` | Full list of options |
+|---|---|
+| `python cli.py test` | Run the evaluation suite and generate a report |
+| `python cli.py report --format html` | Export an HTML evaluation report |
+| `python cli.py serve` | Launch the FastAPI backend |
+| `python cli.py --help` | Display all CLI flags and options |
+
+</details>
 
 ---
 
-## Contributing
+## Deploy Your Own
 
-Contributions are welcome! Please follow these steps:
+Deploy a personal instance in minutes using the included [render.yaml](render.yaml) and [DEPLOYMENT.md](DEPLOYMENT.md):
 
-1. **Fork** the repository.
-2. Create a feature branch: `git checkout -b feature/your-feature`.
-3. Write tests for your changes.
-4. Submit a **pull request** with a clear description.
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/ITSYOURAHLAWAT/CriticAI)
+&nbsp;
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FITSYOURAHLAWAT%2FCriticAI&root-directory=frontend)
 
-### Code Style
-
-- Python: `black`, `isort`, `flake8`
-- JavaScript/React: `prettier`
+> [!TIP]
+> Set `VITE_API_URL` in your Vercel project environment variables to your Render service URL so the frontend connects directly to your backend.
 
 ---
 
 ## Roadmap
 
-| Milestone | Target | Description |
-|-----------|--------|-------------|
-| **v1.0** ✅ | Aug 2026 | Core evaluation runner + premium dashboard |
-| **v1.1** 🔄 | Q4 2026 | Full LLM orchestrator + training pipeline |
-| **v2.0** 📅 | 2027 | Multi-cloud deployment + advanced analytics |
+- [x] **v1.0** — Multi-agent LangGraph pipeline, SSE streaming, dark-mode studio, Render + Vercel deployment
+- [ ] **v1.1** — Custom rubric builder, scheduled regression runs, expanded dataset connectors
+- [ ] **v2.0** — Team workspaces, multi-cloud runner support, automated CI/CD evaluation gates
 
 ---
 
-## License
+## Contributing & License
 
-MIT © 2026 CriticAI. See the [LICENSE](LICENSE) file for details.
-
----
-
-## Acknowledgements
-
-- [LangGraph](https://github.com/langchain-ai/langgraph) for the agent orchestration framework
-- [Groq](https://groq.com) & [Google Gemini](https://deepmind.google/technologies/gemini/) for free-tier LLM access
-- [Vercel](https://vercel.com) & [Render](https://render.com) for free cloud hosting
-- The open-source community for the libraries that make this possible
+Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) to get started.  
+Licensed under the [MIT License](LICENSE).

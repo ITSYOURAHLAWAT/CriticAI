@@ -1,0 +1,64 @@
+<svg width="1200" height="320" viewBox="0 0 1200 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#07080F"/>
+      <stop offset="50%" stop-color="#0D0F1C"/>
+      <stop offset="100%" stop-color="#07080F"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="50%" cy="0%" r="70%">
+      <stop offset="0%" stop-color="#7C3AED" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#7C3AED" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="80%" cy="85%" r="55%">
+      <stop offset="0%" stop-color="#06B6D4" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#06B6D4" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="titleGrad" x1="250" y1="110" x2="950" y2="190" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="55%" stop-color="#E2E8F0"/>
+      <stop offset="100%" stop-color="#A78BFA"/>
+    </linearGradient>
+    <linearGradient id="pillBorder" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7C3AED" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#06B6D4" stop-opacity="0.6"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#FFFFFF" stroke-opacity="0.035" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="320" rx="20" fill="url(#bg)"/>
+  <rect width="1200" height="320" rx="20" fill="url(#grid)"/>
+  <rect width="1200" height="320" rx="20" fill="url(#glow1)"/>
+  <rect width="1200" height="320" rx="20" fill="url(#glow2)"/>
+  <rect x="0.5" y="0.5" width="1199" height="319" rx="19.5" stroke="#FFFFFF" stroke-opacity="0.08"/>
+
+  <!-- Top Pill -->
+  <rect x="448" y="46" width="304" height="30" rx="15" fill="#7C3AED" fill-opacity="0.12" stroke="url(#pillBorder)" stroke-width="1"/>
+  <circle cx="468" cy="61" r="4" fill="#22C55E"/>
+  <text x="606" y="65" text-anchor="middle" fill="#C4B5FD" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="600" letter-spacing="0.08em">MULTI-AGENT LLM EVALUATION</text>
+
+  <!-- Main Title -->
+  <text x="600" y="158" text-anchor="middle" fill="url(#titleGrad)" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="72" font-weight="800" letter-spacing="-0.03em">CriticAI</text>
+
+  <!-- Subtitle -->
+  <text x="600" y="204" text-anchor="middle" fill="#94A3B8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="19" font-weight="400">Benchmark, red-team, and regression-test LLMs with LangGraph orchestration.</text>
+
+  <!-- Bottom Tech Chips -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#CBD5E1">
+    <rect x="312" y="242" width="108" height="28" rx="8" fill="#FFFFFF" fill-opacity="0.04" stroke="#FFFFFF" stroke-opacity="0.09"/>
+    <text x="366" y="260" text-anchor="middle">LangGraph</text>
+
+    <rect x="434" y="242" width="96" height="28" rx="8" fill="#FFFFFF" fill-opacity="0.04" stroke="#FFFFFF" stroke-opacity="0.09"/>
+    <text x="482" y="260" text-anchor="middle">FastAPI</text>
+
+    <rect x="544" y="242" width="104" height="28" rx="8" fill="#FFFFFF" fill-opacity="0.04" stroke="#FFFFFF" stroke-opacity="0.09"/>
+    <text x="596" y="260" text-anchor="middle">React 18</text>
+
+    <rect x="662" y="242" width="106" height="28" rx="8" fill="#FFFFFF" fill-opacity="0.04" stroke="#FFFFFF" stroke-opacity="0.09"/>
+    <text x="715" y="260" text-anchor="middle">SSE Stream</text>
+
+    <rect x="782" y="242" width="106" height="28" rx="8" fill="#FFFFFF" fill-opacity="0.04" stroke="#FFFFFF" stroke-opacity="0.09"/>
+    <text x="835" y="260" text-anchor="middle">Zero-Cost</text>
+  </g>
+</svg>
