@@ -67,6 +67,7 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
+        "https://critic-ai-application.vercel.app",
         "https://critic-ai-app.vercel.app",
         "http://localhost:5173",
         "http://localhost:3000",
@@ -155,7 +156,7 @@ async def startup_event():
 
 # ─── Core routes ─────────────────────────────────────────────────────────────
 
-@app.get("/")
+@app.api_route("/", methods=["GET", "HEAD"])
 async def root():
     return {
         "service": "CriticAI",
@@ -172,7 +173,7 @@ async def root():
     }
 
 
-@app.get("/health")
+@app.api_route("/health", methods=["GET", "HEAD"])
 async def health():
     return {"status": "ok"}
 

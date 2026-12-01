@@ -64,7 +64,12 @@ function AppShell() {
     }
 
     try {
-      await axios.get(`${API_BASE}/health`, { timeout: 15000 })
+      try {
+        await axios.get(`${API_BASE}/health`, { timeout: 15000 })
+      } catch {
+        // Fallback to root endpoint in case /health is blocked by a browser extension or proxy
+        await axios.get(`${API_BASE}/`, { timeout: 15000 })
+      }
       if (!mountedRef.current) return
       wakeStartRef.current = null
       setLastApiError(null)
@@ -111,6 +116,11 @@ function AppShell() {
   const checkWarnings = useCallback(async () => {
     try {
       const res = await axios.get(`${API_BASE}/usage/warnings`)
+      if (mountedRef.current) {
+        wakeStartRef.current = null
+        setLastApiError(null)
+        setApiStatus('connected')
+      }
       const warnings = res.data || []
       warnings.forEach((w) => {
         const key = `${w.provider}-${w.level}`
