@@ -8,6 +8,7 @@ import {
 import {
   Gauge, Clock, Activity, Cpu, Server, Copy, Check, AlertTriangle, ShieldCheck, Sparkles, RefreshCw, Zap
 } from 'lucide-react'
+import { TiltCard } from '../components/ui3d'
 
 // Custom animated counter hook
 function useAnimatedCounter(targetValue, duration = 1500) {
@@ -226,13 +227,10 @@ export default function TokenUsage() {
           const toksColor = toksPct > 90 ? 'bg-red-500' : toksPct > 70 ? 'bg-amber-500' : 'bg-emerald-500'
 
           return (
-            <div
+            <TiltCard
               key={pKey}
-              className={`rounded-2xl p-5 border transition-all flex flex-col justify-between ${
-                isOllama
-                  ? 'bg-cyan-500/10 border-cyan-500/20 shadow-lg shadow-cyan-500/5'
-                  : 'glass border-white/10 hover:border-violet-500/30'
-              }`}
+              spotlightColor={isOllama ? 'rgba(6,182,212,0.22)' : 'rgba(124,58,237,0.2)'}
+              innerClassName="p-5 flex flex-col justify-between"
             >
               <div>
                 {/* Header */}
@@ -310,17 +308,17 @@ export default function TokenUsage() {
               </div>
 
               {/* Card Footer */}
-              <div className="pt-4 mt-4 border-t border-white/5 flex justify-between text-[11px] text-slate-400">
+              <div className="pt-4 mt-4 border-t border-white/10 flex justify-between text-[11px] text-slate-400">
                 <span>Session: <strong className="text-slate-200">{pData.session?.requests || 0} calls</strong></span>
                 <span>RPM Limit: <strong className="text-slate-200">{limits.rpm || 999}/min</strong></span>
               </div>
-            </div>
+            </TiltCard>
           )
         })}
       </div>
 
       {/* ── SECTION 3 — 💰 Savings Calculator ── */}
-      <div className="rounded-2xl p-6 bg-gradient-to-r from-violet-600/10 via-purple-600/10 to-cyan-600/10 border border-violet-500/30 space-y-6 relative overflow-hidden">
+      <TiltCard maxTilt={3} spotlightColor="rgba(16,185,129,0.2)" innerClassName="p-6 space-y-6 relative overflow-hidden">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div>
             <h2 className="text-lg font-bold text-white flex items-center gap-2">
@@ -389,7 +387,7 @@ export default function TokenUsage() {
             {copied ? <Check size={14} /> : <Copy size={14} />} {copied ? 'Copied!' : 'Copy Quote'}
           </button>
         </div>
-      </div>
+      </TiltCard>
 
       {/* ── SECTION 4 — 7-Day Usage Chart ── */}
       <div className="rounded-2xl glass p-6 space-y-4">

@@ -10,6 +10,7 @@ import {
   TrendingUp, TrendingDown, AlertTriangle, ShieldCheck, Activity, History, ArrowUpRight, ArrowDownRight, Minus, Zap, ChevronRight, Filter
 } from 'lucide-react'
 import { fadeUp, stagger } from '../lib/animations'
+import { TiltCard, RadialGauge } from '../components/ui3d'
 
 export default function Regression() {
   const [modelsRegression, setModelsRegression] = useState([])
@@ -114,7 +115,7 @@ export default function Regression() {
       ) : (
         <div className="flex flex-col md:flex-row gap-6 items-start">
           {/* LEFT PANEL — Model List (w-72) */}
-          <motion.div variants={fadeUp} className="w-full md:w-72 shrink-0 rounded-2xl p-4 space-y-3" style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)' }}>
+          <motion.div variants={fadeUp} className="w-full md:w-72 shrink-0 rounded-2xl p-4 space-y-3 glass-panel">
             <div className="flex items-center justify-between pb-2 border-b border-white/5">
               <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Model Overview</span>
               <span className="text-[10px] bg-white/5 px-2 py-0.5 rounded text-slate-500 font-mono-crisp">{modelsRegression.length} models</span>
@@ -209,7 +210,7 @@ export default function Regression() {
             ) : (
               <>
                 {/* Top Model Header Card */}
-                <div className="rounded-2xl p-6 border border-white/10 space-y-4 relative overflow-hidden" style={{ background: 'var(--bg-surface)' }}>
+                <div className="rounded-2xl p-6 glass-panel space-y-4 relative overflow-hidden">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
                       <div className="flex items-center gap-2">
@@ -252,57 +253,55 @@ export default function Regression() {
 
                 {/* 4 Stat Cards Row */}
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                  <div className="rounded-2xl p-4 flex items-center gap-3" style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)' }}>
-                    <div className="p-2.5 rounded-xl bg-violet-500/10 border border-violet-500/20 text-violet-400">
+                  <TiltCard spotlightColor="rgba(124,58,237,0.2)" innerClassName="p-4 flex items-center gap-3">
+                    <div className="p-2.5 rounded-xl bg-violet-500/15 border border-violet-400/30 text-violet-300">
                       <History size={16} />
                     </div>
                     <div>
-                      <span className="text-[10px] text-slate-500 font-semibold uppercase block">Total Evals</span>
+                      <span className="text-[10px] text-slate-400 font-semibold uppercase block">Total Evals</span>
                       <span className="font-black text-white text-lg font-mono-crisp">
                         {selectedModelData.eval_count}
                       </span>
                     </div>
-                  </div>
+                  </TiltCard>
 
-                  <div className="rounded-2xl p-4 flex items-center gap-3" style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)' }}>
-                    <div className="p-2.5 rounded-xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-400">
-                      <Activity size={16} />
-                    </div>
+                  <TiltCard spotlightColor="rgba(6,182,212,0.2)" innerClassName="p-4 flex items-center justify-between gap-2">
                     <div>
-                      <span className="text-[10px] text-slate-500 font-semibold uppercase block">Avg Score</span>
+                      <span className="text-[10px] text-slate-400 font-semibold uppercase block">Avg Score</span>
                       <span className="font-black text-white text-lg font-mono-crisp">
                         {selectedModelData.trend_analysis?.avg_score}%
                       </span>
                     </div>
-                  </div>
+                    <RadialGauge score={selectedModelData.trend_analysis?.avg_score || 0} max={100} size={56} strokeWidth={5} label="" suffix="%" decimals={0} />
+                  </TiltCard>
 
-                  <div className="rounded-2xl p-4 flex items-center gap-3" style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)' }}>
-                    <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
+                  <TiltCard spotlightColor="rgba(16,185,129,0.2)" innerClassName="p-4 flex items-center gap-3">
+                    <div className="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-300">
                       <TrendingUp size={16} />
                     </div>
                     <div>
-                      <span className="text-[10px] text-slate-500 font-semibold uppercase block">Best Ever</span>
+                      <span className="text-[10px] text-slate-400 font-semibold uppercase block">Best Ever</span>
                       <span className="font-black text-emerald-400 text-lg font-mono-crisp">
                         {selectedModelData.trend_analysis?.best_ever}%
                       </span>
                     </div>
-                  </div>
+                  </TiltCard>
 
-                  <div className="rounded-2xl p-4 flex items-center gap-3" style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)' }}>
-                    <div className="p-2.5 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400">
+                  <TiltCard spotlightColor="rgba(244,63,94,0.2)" innerClassName="p-4 flex items-center gap-3">
+                    <div className="p-2.5 rounded-xl bg-rose-500/15 border border-rose-400/30 text-rose-300">
                       <TrendingDown size={16} />
                     </div>
                     <div>
-                      <span className="text-[10px] text-slate-500 font-semibold uppercase block">Worst Ever</span>
-                      <span className="font-black text-red-400 text-lg font-mono-crisp">
+                      <span className="text-[10px] text-slate-400 font-semibold uppercase block">Worst Ever</span>
+                      <span className="font-black text-rose-400 text-lg font-mono-crisp">
                         {selectedModelData.trend_analysis?.worst_ever}%
                       </span>
                     </div>
-                  </div>
+                  </TiltCard>
                 </div>
 
                 {/* Main Line / Area Chart */}
-                <div className="rounded-2xl p-6 border border-white/10 space-y-4" style={{ background: 'var(--bg-surface)' }}>
+                <div className="rounded-2xl p-6 glass-panel space-y-4">
                   <div className="flex justify-between items-center">
                     <div>
                       <h3 className="font-bold text-white text-sm">Pass Rate Over Time</h3>

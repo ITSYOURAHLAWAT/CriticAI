@@ -19,11 +19,11 @@ export function DataTable({ columns, data, expandable = false, onExpand, emptyMe
   })
 
   return (
-    <div className="rounded-2xl overflow-hidden" style={{ border: '1px solid var(--border-subtle)' }}>
+    <div className="rounded-2xl overflow-hidden glass-panel">
       <div className="overflow-x-auto">
         <table className="w-full text-xs">
           <thead>
-            <tr style={{ background: 'var(--bg-elevated)', borderBottom: '1px solid var(--border-subtle)' }}>
+            <tr className="bg-slate-950/75 border-b border-white/10">
               {columns.map(col => (
             <th
               key={col.key}
@@ -40,7 +40,7 @@ export function DataTable({ columns, data, expandable = false, onExpand, emptyMe
           ))}
             </tr>
           </thead>
-          <tbody style={{ background: 'var(--bg-surface)' }}>
+          <tbody className="bg-slate-900/40 divide-y divide-white/[0.06]">
             {sorted.length === 0 ? (
               <tr>
                 <td colSpan={columns.length} className="px-4 py-10 text-center text-slate-500">
@@ -50,8 +50,7 @@ export function DataTable({ columns, data, expandable = false, onExpand, emptyMe
             ) : sorted.map((row, i) => (
               <React.Fragment key={row.id || i}>
                 <tr
-                  className="group hover:bg-white/[0.03] transition-colors cursor-pointer"
-                  style={{ borderBottom: '1px solid var(--border-subtle)' }}
+                  className="group hover:bg-white/[0.05] transition-colors cursor-pointer"
                   onClick={() => expandable && setExpanded(expanded === i ? null : i)}
                 >
                   {columns.map(col => (

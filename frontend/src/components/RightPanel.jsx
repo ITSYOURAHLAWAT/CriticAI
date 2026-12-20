@@ -9,12 +9,8 @@ export default function RightPanel({ evalHistory, onClose }) {
 
   return (
     <aside
-      className="flex flex-col h-screen shrink-0 animate-slide-right"
-      style={{
-        width: '280px',
-        background: '#0D0D14',
-        borderLeft: '1px solid rgba(255,255,255,0.06)',
-      }}
+      className="flex flex-col h-full shrink-0 animate-slide-right rounded-2xl glass-dock"
+      style={{ width: '280px' }}
     >
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-4" style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}>

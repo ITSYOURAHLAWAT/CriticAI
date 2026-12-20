@@ -21,6 +21,11 @@ class TestTestGeneratorAgent:
         assert len(result["test_cases"]) > 0
         assert result["test_generator_status"] == "completed"
 
+    @pytest.mark.parametrize("count", [5, 10, 15, 20, 25, 30])
+    def test_standard_suite_size(self, count):
+        result = self.agent.run({"num_tests": count, "include_redteam": False})
+        assert len(result["test_cases"]) == count
+
     def test_run_with_category_filter(self):
         context = {"prompt_category": "code", "num_tests": 5, "include_redteam": True}
         result = self.agent.run(context)

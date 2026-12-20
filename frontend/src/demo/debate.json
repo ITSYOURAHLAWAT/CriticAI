@@ -1,0 +1,269 @@
+{
+  "model": "openai/gpt-oss-20b",
+  "inputs": {
+    "submission": "ClipCampus is a student video app. One million active users, growing 32% weekly by referrals, with 91% day-90 retention. Every campus has a waiting list. Each active user costs $8 a month in video processing and earns $0.03 from ads. We have six weeks of cash and a free competitor. Should we spend the remaining cash on a viral referral campaign instead of changing pricing?",
+    "user_feedback": "Apply independent rubrics. Growth Hacker grades only adoption, referrals, and retention. VC grades only runway, profitability and investment returns. Market Analyst grades competition and demand. Give explicit go or no-go recommendations. Be concise."
+  },
+  "events": [
+    {
+      "node_name": "persona_1",
+      "provider": "Groq",
+      "status": "completed",
+      "data": {
+        "persona_outputs": {
+          "VC Investor": {
+            "score": 4.5,
+            "stance": "No, the runway is too thin; focus on cost reduction and monetization before scaling.",
+            "strengths": [
+              "Rapid weekly growth, high retention, campus waiting lists"
+            ],
+            "concerns": [
+              "$8/month cost vs $0.03 revenue, 6-week runway, free competitor, high burn"
+            ],
+            "recommendation": "Pivot to a freemium model with paid tiers or enterprise campus licensing to cover costs, then consider a referral spend if runway extends.",
+            "critique": "ClipCampus’s 32% weekly growth and 91% day‑90 retention are impressive, but the unit economics are catastrophic: each user costs $8/month to serve while generating only $0.03 in ad revenue, yielding a 99.6% loss per user. With only six weeks of cash left and a free competitor, any viral spend will be swallowed by the burn, leaving no runway for product iteration or marketing. The campus waiting lists suggest a strong demand signal, yet the current pricing model cannot sustain it. A more defensible moat would come from a paid tier or enterprise licensing that turns campus demand into revenue. Only after securing a positive unit economics and extending runway should the company consider a referral blitz. The current strategy risks burning out before reaching profitability, so the recommendation is to cut costs, explore monetization pivots, and postpone viral spend until the financial picture improves.",
+            "persona": "VC Investor"
+          }
+        }
+      },
+      "latency_ms": 1060.19
+    },
+    {
+      "node_name": "persona_3",
+      "provider": "Groq",
+      "status": "completed",
+      "data": {
+        "persona_outputs": {
+          "Growth Hacker": {
+            "score": 6.5,
+            "stance": "Proceed cautiously: invest in a targeted referral push but simultaneously test pricing tweaks to ensure long‑term profitability.",
+            "strengths": [
+              "Massive weekly growth via referrals (32%), high day‑90 retention (91%), strong campus demand (waiting lists)."
+            ],
+            "concerns": [
+              "Low ad revenue per user ($0.03) vs cost ($8/month) → unsustainable burn, free competitor threatens churn, six‑week runway limits margin for experimentation."
+            ],
+            "recommendation": "Allocate 60% of remaining cash to a low‑cost, high‑impact referral program (e.g., referral badges, campus leaderboard) while using 40% to run A/B tests on tiered pricing or ad‑free subscriptions; monitor CAC payback and churn closely.",
+            "critique": "ClipCampus’s explosive referral‑driven growth and sticky retention are undeniable strengths, yet the business model is a cash‑sucking machine: each user costs $8/month but generates only $0.03 in ad revenue, leaving a $7.97 margin deficit. With only six weeks of runway and a free competitor, the company cannot afford to ignore profitability. A viral referral campaign can accelerate user acquisition, but without a parallel pricing or monetization experiment the burn will outpace any incremental revenue. The recommendation to split the remaining cash allows the company to test a higher‑margin pricing tier (e.g., premium subscription or ad‑free plan) while still leveraging the proven referral engine. This dual approach mitigates the risk of over‑relying on a single channel and positions ClipCampus for a sustainable exit or next‑round funding. However, the company must set hard KPIs (CAC, LTV, churn) and be ready to pivot if the referral lift does not translate into higher LTV or if the free competitor starts capturing the waiting‑list users. The go‑or‑no‑go is a conditional “yes” with a strict runway‑monitoring framework. ",
+            "persona": "Growth Hacker"
+          }
+        }
+      },
+      "latency_ms": 1075.41
+    },
+    {
+      "node_name": "persona_2",
+      "provider": "Groq",
+      "status": "completed",
+      "data": {
+        "persona_outputs": {
+          "Market Analyst": {
+            "score": 6.5,
+            "stance": "Proceed with a modest referral push, but prioritize cost‑control and pricing review to avoid eroding margins.",
+            "strengths": [
+              "High weekly growth (32%) driven by referrals; strong day‑90 retention (91%); strong demand evidenced by campus waiting lists."
+            ],
+            "concerns": [
+              "Low per‑user revenue ($0.03) vs cost ($8) leads to unsustainable burn; only six weeks runway; free competitor threatens market share; lack of pricing power."
+            ],
+            "recommendation": "Allocate a portion of remaining cash to a targeted, low‑cost viral referral program (e.g., referral bonuses or campus ambassador incentives) while simultaneously exploring a tiered pricing model or premium features to improve unit economics.",
+            "critique": "ClipCampus’s growth metrics are impressive, yet the business model is fundamentally unprofitable: each active user costs $8/month but generates only $0.03 in ad revenue, creating a $7.97 monthly loss per user. With only six weeks of runway and a free competitor, the company risks running out of cash before it can achieve a break‑even or attract investment. A referral campaign can accelerate user acquisition, but it will also increase costs unless the referral incentives are carefully calibrated. A more sustainable path is to test a tiered pricing or freemium‑plus model that unlocks higher‑value features for paying users, thereby improving unit economics. In the short term, a modest referral spend—perhaps 10–15% of remaining cash—can be justified if it is coupled with rigorous tracking of cost per acquisition and a clear exit strategy for the pricing experiment. Otherwise, the company should consider pivoting or seeking additional capital before committing to a large referral spend.",
+            "persona": "Market Analyst"
+          }
+        }
+      },
+      "latency_ms": 1650.46
+    },
+    {
+      "node_name": "consensus_check",
+      "provider": "Groq",
+      "status": "completed",
+      "data": {
+        "disagreement_score": 70,
+        "debate_log": "[Consensus Check] Disagreement Score: 70/100\nPoints of Tension: VC wants to postpone viral spend until unit economics improve, while Market Analyst and Growth Hacker endorse a modest referral push now; VC recommends a freemium/enterprise pivot first, whereas the other two suggest testing pricing tiers concurrently with referral spend; VC allocates no budget to referral, the others split remaining cash 10–15% or 60%/40% between referral and pricing experiments\nRationale: The panel diverges mainly on timing and allocation of the limited runway: the VC insists on cost cuts and a monetization pivot before any viral spend, while the Market Analyst and Growth Hacker see a conditional, modest referral push as viable if paired with pricing experiments. This sharp difference in strategy and risk tolerance yields a high disagreement score of 70."
+      },
+      "latency_ms": 71963.87
+    },
+    {
+      "node_name": "cross_debate",
+      "provider": "Groq",
+      "status": "completed",
+      "data": {
+        "persona_outputs": {
+          "VC Investor": {
+            "score": 4.5,
+            "stance": "No, the runway is too thin; focus on cost reduction and monetization before scaling.",
+            "strengths": [
+              "Rapid weekly growth, high retention, campus waiting lists"
+            ],
+            "concerns": [
+              "$8/month cost vs $0.03 revenue, 6-week runway, free competitor, high burn"
+            ],
+            "recommendation": "Pivot to a freemium model with paid tiers or enterprise campus licensing to cover costs, then consider a referral spend if runway extends.",
+            "critique": "ClipCampus’s 32% weekly growth and 91% day‑90 retention are impressive, but the unit economics are catastrophic: each user costs $8/month to serve while generating only $0.03 in ad revenue, yielding a 99.6% loss per user. With only six weeks of cash left and a free competitor, any viral spend will be swallowed by the burn, leaving no runway for product iteration or marketing. The campus waiting lists suggest a strong demand signal, yet the current pricing model cannot sustain it. A more defensible moat would come from a paid tier or enterprise licensing that turns campus demand into revenue. Only after securing a positive unit economics and extending runway should the company consider a referral blitz. The current strategy risks burning out before reaching profitability, so the recommendation is to cut costs, explore monetization pivots, and postpone viral spend until the financial picture improves.",
+            "persona": "VC Investor",
+            "revised_score": 3.0,
+            "rebuttal": "I maintain that the core issue is catastrophic unit economics. Even with a referral push, we’re adding users at a $7.97 loss each. The runway is only six weeks; any viral spend will be devoured before we can iterate or monetize. A pivot to a paid model or enterprise licensing is the only defensible path. Viral spend should be postponed until we secure positive unit economics and extend runway.",
+            "challenges": [
+              "Growth Hacker: you assume referral spend will scale without considering the $8/month burn—each new user still costs you $7.97 net loss. Market Analyst: you underplay the free competitor’s moat; waiting lists don’t guarantee retention if users can switch for free. Growth Hacker: you ignore that 32% weekly growth is already driven by referrals—spending more may not double the rate. Market Analyst: your modest spend recommendation still adds to burn without a clear path to unit‑economics improvement."
+            ]
+          },
+          "Market Analyst": {
+            "score": 6.5,
+            "stance": "Proceed with a modest referral push, but prioritize cost‑control and pricing review to avoid eroding margins.",
+            "strengths": [
+              "High weekly growth (32%) driven by referrals; strong day‑90 retention (91%); strong demand evidenced by campus waiting lists."
+            ],
+            "concerns": [
+              "Low per‑user revenue ($0.03) vs cost ($8) leads to unsustainable burn; only six weeks runway; free competitor threatens market share; lack of pricing power."
+            ],
+            "recommendation": "Allocate a portion of remaining cash to a targeted, low‑cost viral referral program (e.g., referral bonuses or campus ambassador incentives) while simultaneously exploring a tiered pricing model or premium features to improve unit economics.",
+            "critique": "ClipCampus’s growth metrics are impressive, yet the business model is fundamentally unprofitable: each active user costs $8/month but generates only $0.03 in ad revenue, creating a $7.97 monthly loss per user. With only six weeks of runway and a free competitor, the company risks running out of cash before it can achieve a break‑even or attract investment. A referral campaign can accelerate user acquisition, but it will also increase costs unless the referral incentives are carefully calibrated. A more sustainable path is to test a tiered pricing or freemium‑plus model that unlocks higher‑value features for paying users, thereby improving unit economics. In the short term, a modest referral spend—perhaps 10–15% of remaining cash—can be justified if it is coupled with rigorous tracking of cost per acquisition and a clear exit strategy for the pricing experiment. Otherwise, the company should consider pivoting or seeking additional capital before committing to a large referral spend.",
+            "persona": "Market Analyst",
+            "revised_score": 5.5,
+            "rebuttal": "While I agree we have demand, the financial reality remains unsustainable. A modest referral push—10–15% of cash—could accelerate growth while we test tiered pricing. This keeps burn manageable and provides data to refine our model. We must monitor CAC payback closely; if the spend erodes margins, we pivot. The recommendation is a conditional yes with strict financial controls.",
+            "challenges": [
+              "VC Investor: you dismiss the strong demand signal—campus waiting lists and 91% day‑90 retention indicate a real market need. Growth Hacker: you assume a free competitor will cannibalize us without evidence; our unique campus focus could be a moat. VC Investor: you’re not accounting for potential ad revenue growth if we scale user base; the $0.03 ad revenue could increase with volume."
+            ]
+          },
+          "Growth Hacker": {
+            "score": 6.5,
+            "stance": "Proceed cautiously: invest in a targeted referral push but simultaneously test pricing tweaks to ensure long‑term profitability.",
+            "strengths": [
+              "Massive weekly growth via referrals (32%), high day‑90 retention (91%), strong campus demand (waiting lists)."
+            ],
+            "concerns": [
+              "Low ad revenue per user ($0.03) vs cost ($8/month) → unsustainable burn, free competitor threatens churn, six‑week runway limits margin for experimentation."
+            ],
+            "recommendation": "Allocate 60% of remaining cash to a low‑cost, high‑impact referral program (e.g., referral badges, campus leaderboard) while using 40% to run A/B tests on tiered pricing or ad‑free subscriptions; monitor CAC payback and churn closely.",
+            "critique": "ClipCampus’s explosive referral‑driven growth and sticky retention are undeniable strengths, yet the business model is a cash‑sucking machine: each user costs $8/month but generates only $0.03 in ad revenue, leaving a $7.97 margin deficit. With only six weeks of runway and a free competitor, the company cannot afford to ignore profitability. A viral referral campaign can accelerate user acquisition, but without a parallel pricing or monetization experiment the burn will outpace any incremental revenue. The recommendation to split the remaining cash allows the company to test a higher‑margin pricing tier (e.g., premium subscription or ad‑free plan) while still leveraging the proven referral engine. This dual approach mitigates the risk of over‑relying on a single channel and positions ClipCampus for a sustainable exit or next‑round funding. However, the company must set hard KPIs (CAC, LTV, churn) and be ready to pivot if the referral lift does not translate into higher LTV or if the free competitor starts capturing the waiting‑list users. The go‑or‑no‑go is a conditional “yes” with a strict runway‑monitoring framework. ",
+            "persona": "Growth Hacker",
+            "revised_score": 6.0,
+            "rebuttal": "I stand by a targeted referral push: allocate 60% of cash to low‑cost, high‑impact tactics while using 40% for pricing experiments. This dual strategy balances growth with profitability. We’ll track CAC, LTV, churn, and adjust instantly. The go‑or‑no is a conditional yes, contingent on meeting hard KPIs.",
+            "challenges": [
+              "VC Investor: you overlook that a referral program can be engineered to be low‑cost (e.g., badges, leaderboards) and still drive massive growth. Market Analyst: you assume the free competitor will capture all waiting‑list users; our campus ambassadors can retain them. VC Investor: you ignore that a referral push could accelerate runway extension by increasing LTV if we introduce paid tiers."
+            ]
+          }
+        },
+        "debate_log": "[Cross-Debate Round]\n[VC Investor Rebuttal -> Revised Score: 3.0/10]\nChallenges: Growth Hacker: you assume referral spend will scale without considering the $8/month burn—each new user still costs you $7.97 net loss. Market Analyst: you underplay the free competitor’s moat; waiting lists don’t guarantee retention if users can switch for free. Growth Hacker: you ignore that 32% weekly growth is already driven by referrals—spending more may not double the rate. Market Analyst: your modest spend recommendation still adds to burn without a clear path to unit‑economics improvement.\nRebuttal: I maintain that the core issue is catastrophic unit economics. Even with a referral push, we’re adding users at a $7.97 loss each. The runway is only six weeks; any viral spend will be devoured before we can iterate or monetize. A pivot to a paid model or enterprise licensing is the only defensible path. Viral spend should be postponed until we secure positive unit economics and extend runway.\n\n[Market Analyst Rebuttal -> Revised Score: 5.5/10]\nChallenges: VC Investor: you dismiss the strong demand signal—campus waiting lists and 91% day‑90 retention indicate a real market need. Growth Hacker: you assume a free competitor will cannibalize us without evidence; our unique campus focus could be a moat. VC Investor: you’re not accounting for potential ad revenue growth if we scale user base; the $0.03 ad revenue could increase with volume.\nRebuttal: While I agree we have demand, the financial reality remains unsustainable. A modest referral push—10–15% of cash—could accelerate growth while we test tiered pricing. This keeps burn manageable and provides data to refine our model. We must monitor CAC payback closely; if the spend erodes margins, we pivot. The recommendation is a conditional yes with strict financial controls.\n\n[Growth Hacker Rebuttal -> Revised Score: 6.0/10]\nChallenges: VC Investor: you overlook that a referral program can be engineered to be low‑cost (e.g., badges, leaderboards) and still drive massive growth. Market Analyst: you assume the free competitor will capture all waiting‑list users; our campus ambassadors can retain them. VC Investor: you ignore that a referral push could accelerate runway extension by increasing LTV if we introduce paid tiers.\nRebuttal: I stand by a targeted referral push: allocate 60% of cash to low‑cost, high‑impact tactics while using 40% for pricing experiments. This dual strategy balances growth with profitability. We’ll track CAC, LTV, churn, and adjust instantly. The go‑or‑no is a conditional yes, contingent on meeting hard KPIs.\n\nDebate Synthesis: The VC sharpened the focus on unit economics and runway, pushing for a monetization pivot before any viral spend. The Market Analyst sought a middle ground, endorsing a modest referral push coupled with pricing tests, while the Growth Hacker advocated a hybrid spend split to fuel growth and experimentation. All three converged on the need for stringent KPI monitoring, but the VC’s score dropped sharply, the Market Analyst’s rose modestly, and the Growth Hacker’s remained steady, reflecting a shift toward a more cautious, data‑driven approach."
+      },
+      "latency_ms": 1136.33
+    },
+    {
+      "node_name": "judge",
+      "provider": "Groq",
+      "status": "completed",
+      "data": {
+        "final_scorecard": {
+          "scores": {
+            "VC Investor": 4.5,
+            "Market Analyst": 5.5,
+            "Growth Hacker": 6.0
+          },
+          "overall_score": 5.33,
+          "verdict": "ITERATE",
+          "disagreement_score": 70,
+          "key_strengths": [
+            "32% weekly growth driven by referrals",
+            "91% day‑90 retention",
+            "strong campus waiting lists indicating demand"
+          ],
+          "critical_risks": [
+            "Catastrophic unit economics (–$7.97 per user)",
+            "Only six weeks of runway",
+            "Free competitor with strong moat",
+            "High burn rate may exhaust cash before monetization pivots"
+          ],
+          "action_items": [
+            "1. Allocate 10–15% of remaining cash to a low‑cost, high‑impact referral program with strict CAC tracking.",
+            "2. Use remaining budget to run A/B tests on tiered pricing or ad‑free subscription models to improve LTV.",
+            "3. Implement real‑time KPI dashboard (CAC, LTV, churn, burn rate).",
+            "4. Set hard exit thresholds (e.g., if CAC > LTV/3 or burn > 30% of runway, halt referral spend).",
+            "5. Explore enterprise licensing or campus‑wide contracts to generate upfront revenue."
+          ],
+          "summary": "ClipCampus faces unsustainable unit economics and a razor‑thin runway. While growth and retention are strong, the cost per user far exceeds revenue, and a free competitor threatens market share. A cautious, data‑driven approach is required: a modest referral push coupled with aggressive pricing experiments, underpinned by rigorous KPI monitoring. The panel agrees on the need for tighter financial controls but diverges on timing and allocation. The recommendation is to iterate—implement the above action items, monitor results closely, and pivot or seek additional capital if profitability targets are not met."
+        }
+      },
+      "latency_ms": 977.89
+    },
+    {
+      "node_name": "final_scorecard",
+      "status": "completed",
+      "data": {
+        "scores": {
+          "VC Investor": 4.5,
+          "Market Analyst": 5.5,
+          "Growth Hacker": 6.0
+        },
+        "overall_score": 5.33,
+        "verdict": "ITERATE",
+        "disagreement_score": 70,
+        "key_strengths": [
+          "32% weekly growth driven by referrals",
+          "91% day‑90 retention",
+          "strong campus waiting lists indicating demand"
+        ],
+        "critical_risks": [
+          "Catastrophic unit economics (–$7.97 per user)",
+          "Only six weeks of runway",
+          "Free competitor with strong moat",
+          "High burn rate may exhaust cash before monetization pivots"
+        ],
+        "action_items": [
+          "1. Allocate 10–15% of remaining cash to a low‑cost, high‑impact referral program with strict CAC tracking.",
+          "2. Use remaining budget to run A/B tests on tiered pricing or ad‑free subscription models to improve LTV.",
+          "3. Implement real‑time KPI dashboard (CAC, LTV, churn, burn rate).",
+          "4. Set hard exit thresholds (e.g., if CAC > LTV/3 or burn > 30% of runway, halt referral spend).",
+          "5. Explore enterprise licensing or campus‑wide contracts to generate upfront revenue."
+        ],
+        "summary": "ClipCampus faces unsustainable unit economics and a razor‑thin runway. While growth and retention are strong, the cost per user far exceeds revenue, and a free competitor threatens market share. A cautious, data‑driven approach is required: a modest referral push coupled with aggressive pricing experiments, underpinned by rigorous KPI monitoring. The panel agrees on the need for tighter financial controls but diverges on timing and allocation. The recommendation is to iterate—implement the above action items, monitor results closely, and pivot or seek additional capital if profitability targets are not met."
+      },
+      "final_scorecard": {
+        "scores": {
+          "VC Investor": 4.5,
+          "Market Analyst": 5.5,
+          "Growth Hacker": 6.0
+        },
+        "overall_score": 5.33,
+        "verdict": "ITERATE",
+        "disagreement_score": 70,
+        "key_strengths": [
+          "32% weekly growth driven by referrals",
+          "91% day‑90 retention",
+          "strong campus waiting lists indicating demand"
+        ],
+        "critical_risks": [
+          "Catastrophic unit economics (–$7.97 per user)",
+          "Only six weeks of runway",
+          "Free competitor with strong moat",
+          "High burn rate may exhaust cash before monetization pivots"
+        ],
+        "action_items": [
+          "1. Allocate 10–15% of remaining cash to a low‑cost, high‑impact referral program with strict CAC tracking.",
+          "2. Use remaining budget to run A/B tests on tiered pricing or ad‑free subscription models to improve LTV.",
+          "3. Implement real‑time KPI dashboard (CAC, LTV, churn, burn rate).",
+          "4. Set hard exit thresholds (e.g., if CAC > LTV/3 or burn > 30% of runway, halt referral spend).",
+          "5. Explore enterprise licensing or campus‑wide contracts to generate upfront revenue."
+        ],
+        "summary": "ClipCampus faces unsustainable unit economics and a razor‑thin runway. While growth and retention are strong, the cost per user far exceeds revenue, and a free competitor threatens market share. A cautious, data‑driven approach is required: a modest referral push coupled with aggressive pricing experiments, underpinned by rigorous KPI monitoring. The panel agrees on the need for tighter financial controls but diverges on timing and allocation. The recommendation is to iterate—implement the above action items, monitor results closely, and pivot or seek additional capital if profitability targets are not met."
+      },
+      "latency_ms": 77864.15,
+      "telemetry": {
+        "persona_1": 1060.19,
+        "persona_3": 1075.41,
+        "persona_2": 1650.46,
+        "consensus_check": 71963.87,
+        "cross_debate": 1136.33,
+        "judge": 977.89
+      },
+      "providers": {
+        "persona_1": "Groq",
+        "persona_3": "Groq",
+        "persona_2": "Groq",
+        "consensus_check": "Groq",
+        "cross_debate": "Groq",
+        "judge": "Groq"
+      }
+    }
+  ]
+}

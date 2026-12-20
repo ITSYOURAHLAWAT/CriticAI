@@ -8,6 +8,7 @@ import {
 } from 'lucide-react'
 import { API_BASE, QUICK_MODELS, PROMPT_CATEGORIES, PROVIDER_COLORS } from '../config'
 import { fadeUp, stagger } from '../lib/animations'
+import { TiltCard } from '../components/ui3d'
 
 const RESULT_COLORS = {
   pass:    { bg: 'rgba(16,185,129,0.12)', border: 'rgba(16,185,129,0.3)', text: '#34d399' },
@@ -471,8 +472,7 @@ export default function ABTest() {
       <div className="grid grid-cols-1 xl:grid-cols-5 gap-6">
         <motion.div variants={fadeUp} className="xl:col-span-2 space-y-4">
           <div
-            className="rounded-2xl p-5"
-            style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)' }}
+            className="rounded-2xl p-5 glass-panel"
           >
             <h3 className="text-xs font-bold text-slate-300 mb-4 flex items-center gap-2">
               <Target size={13} className="text-violet-400" />
@@ -512,8 +512,7 @@ export default function ABTest() {
           </div>
 
           <div
-            className="rounded-2xl p-5 space-y-4"
-            style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)' }}
+            className="rounded-2xl p-5 space-y-4 glass-panel"
           >
             <h3 className="text-xs font-bold text-slate-300 flex items-center gap-2">
               <BarChart3 size={13} className="text-cyan-400" />
@@ -625,8 +624,7 @@ export default function ABTest() {
 
           {logs.length > 0 && (
             <div
-              className="rounded-2xl overflow-hidden"
-              style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)' }}
+              className="rounded-2xl overflow-hidden glass-panel"
             >
               <div
                 className="px-4 py-2 text-[10px] font-bold text-slate-500 flex items-center gap-2 uppercase tracking-widest"
@@ -651,16 +649,16 @@ export default function ABTest() {
         <motion.div variants={fadeUp} className="xl:col-span-3 space-y-4">
           {summary && (
             <>
-              <div
-                className="rounded-2xl p-6 text-center relative overflow-hidden"
-                style={{
-                  background: summary.overall_winner === 'tie'
-                    ? 'rgba(148,163,184,0.06)'
+              <TiltCard
+                isCompleted={summary.overall_winner !== 'tie'}
+                spotlightColor={
+                  summary.overall_winner === 'tie'
+                    ? 'rgba(148,163,184,0.16)'
                     : summary.overall_winner === 'a'
-                      ? 'rgba(124,58,237,0.1)'
-                      : 'rgba(6,182,212,0.1)',
-                  border: `1px solid ${summary.overall_winner === 'tie' ? 'rgba(148,163,184,0.2)' : summary.overall_winner === 'a' ? 'rgba(124,58,237,0.35)' : 'rgba(6,182,212,0.35)'}`,
-                }}
+                    ? 'rgba(124,58,237,0.22)'
+                    : 'rgba(6,182,212,0.22)'
+                }
+                innerClassName="p-6 text-center relative overflow-hidden"
               >
                 <div className="text-4xl mb-2">
                   {summary.overall_winner === 'tie' ? '🤝' : '🏆'}
@@ -685,7 +683,7 @@ export default function ABTest() {
                     <span className="text-xs font-semibold text-slate-300">B: {summary.model_b}</span>
                   </div>
                 </div>
-              </div>
+              </TiltCard>
 
               <div className="grid grid-cols-3 gap-3">
                 <StatCard
@@ -738,8 +736,7 @@ export default function ABTest() {
 
           {testResults.length > 0 && (
             <div
-              className="rounded-2xl overflow-hidden"
-              style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)' }}
+              className="rounded-2xl overflow-hidden glass-panel"
             >
               <div
                 className="grid grid-cols-12 gap-2 px-4 py-2.5 text-[10px] font-bold uppercase tracking-widest text-slate-500"

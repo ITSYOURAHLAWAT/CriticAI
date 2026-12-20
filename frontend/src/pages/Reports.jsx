@@ -1,12 +1,16 @@
 import React, { useState, useEffect } from 'react'
+import useEvaluatedModels from '../hooks/useEvaluatedModels'
 import axios from 'axios'
 import toast from 'react-hot-toast'
 import { API_BASE } from '../config'
 import { FileText, Download, Copy, ExternalLink, RefreshCw } from 'lucide-react'
 
 export default function Reports({ evalHistory }) {
-  const modelsList = [...new Set(evalHistory.map(e => e.model))]
-  const [selectedModel, setSelectedModel] = useState(modelsList[0] || 'gpt-4o')
+  const modelsList = useEvaluatedModels(evalHistory)
+  const [selectedModel, setSelectedModel] = useState('')
+  useEffect(() => {
+    if (!selectedModel && modelsList.length) setSelectedModel(modelsList[0])
+  }, [modelsList, selectedModel])
   const [reportHtml, setReportHtml] = useState('')
   const [loading, setLoading] = useState(false)
 
@@ -49,6 +53,7 @@ export default function Reports({ evalHistory }) {
 
   useEffect(() => {
     if (selectedModel) {
+      setAiSummary(null)
       fetchReport(selectedModel)
       fetchSummary(selectedModel)
     }
@@ -64,7 +69,7 @@ export default function Reports({ evalHistory }) {
   }
 
   return (
-    <div className="p-6 max-w-7xl mx-auto h-[calc(100vh-20px)] flex flex-col space-y-4 animate-fade-in">
+    <div className="p-6 max-w-7xl mx-auto h-full flex flex-col space-y-4 animate-fade-in">
       {/* Top Header */}
       <div className="flex justify-between items-center shrink-0">
         <div>
@@ -196,9 +201,11 @@ export default function Reports({ evalHistory }) {
             </div>
           ) : null}
 
-          <div className="flex-1 bg-white overflow-y-auto">
-            {loading ? (
-              <div className="h-full flex flex-col items-center justify-center text-slate-700 space-y-2">
+          <div className="flex-1 bg-slate-950/70 overflow-y-auto">
+            {!selectedModel ? (
+              <p className="p-6 text-sm text-slate-400">Select an evaluated model to view its report.</p>
+            ) : loading ? (
+              <div className="h-full flex flex-col items-center justify-center text-slate-300 space-y-2">
                 <div className="w-8 h-8 border-4 border-violet-500/20 border-t-violet-500 rounded-full animate-spin" />
                 <p className="text-xs">Loading report...</p>
               </div>

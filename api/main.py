@@ -8,13 +8,15 @@ import random
 import uuid
 import time
 from datetime import datetime
-from typing import Any, AsyncGenerator, Optional, Union
+from typing import Any, AsyncGenerator, Literal, Optional, Union
 from fastapi import FastAPI, HTTPException, Query, UploadFile, File, Form
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, HTMLResponse, StreamingResponse, Response
 from pydantic import BaseModel, Field
 from dataset_parser import parse_csv_dataset, parse_json_dataset, validate_dataset
 from orchestrator.graph import CriticAIOrchestrator
+from api.studio import studio_router
+from agents.critic_graph import stream_critic_panel
 from utils.llm_provider import LLMProvider, GROQ_MODELS, GEMINI_MODELS, OLLAMA_MODELS, _simulate_response
 from utils.alerts import send_evaluation_alert, send_test_alert
 
@@ -61,6 +63,8 @@ app = FastAPI(
     description="Multi-agent LLM evaluation system with LangGraph orchestration",
 )
 
+
+app.include_router(studio_router(track_api_usage))
 
 # ── CORS ──────────────────────────────────────────────────────────────────────
 # Explicitly allow production Vercel domain, Vercel preview URLs, and localhost
@@ -134,6 +138,22 @@ class RubricBody(BaseModel):
     domain: str = "general"
     criteria: list
     pass_threshold: float = 70.0
+
+
+class CritiqueStreamRequest(BaseModel):
+    submission: str = Field(..., min_length=1, description="Idea, code, or architecture submission to critique")
+    board_mode: Literal["startup", "code", "system_design"] = Field(
+        default="startup",
+        description="Panel persona preset: startup | code | system_design",
+    )
+    user_feedback: Optional[str] = Field(
+        default=None,
+        description="Optional user feedback or focus areas for the panel",
+    )
+    model_name: Optional[str] = Field(
+        default=None,
+        description="Optional Gemini model name override",
+    )
 
 
 # ─── Startup ──────────────────────────────────────────────────────────────────
@@ -229,6 +249,8 @@ async def evaluate_stream(request: EvaluateRequest):
                 custom_prompts,
             )
             report = result.get("report", {})
+            if getattr(orchestrator.llm_client, "used_simulation", False):
+                progress_callback("simulation_warning", "Some responses were simulated. These scores may not reflect the selected model.")
 
             # ── Persist completed result to DB ──
             try:
@@ -2176,3 +2198,42 @@ async def get_batch_session_detail(session_id: str):
         return db_session
 
     raise HTTPException(status_code=404, detail="Batch session not found")
+
+
+# ─── Multi-Agent Debate Panel SSE Endpoint ────────────────────────────────────
+
+@app.post("/api/critique/stream")
+async def critique_stream(request: CritiqueStreamRequest):
+    """
+    SSE streaming endpoint for the LangGraph Multi-Agent Debate Panel.
+    Streams real-time JSON events as each node finishes
+    (node_name, status, data, latency_ms), ending with final_scorecard.
+    """
+
+    async def event_generator() -> AsyncGenerator[str, None]:
+        try:
+            async for event in stream_critic_panel(
+                submission=request.submission,
+                board_mode=request.board_mode,
+                user_feedback=request.user_feedback,
+                model_name=request.model_name,
+            ):
+                yield f"data: {json.dumps(event)}\n\n"
+        except Exception as exc:
+            error_event = {
+                "node_name": "error",
+                "status": "error",
+                "data": {"detail": str(exc)},
+                "latency_ms": 0.0,
+            }
+            yield f"data: {json.dumps(error_event)}\n\n"
+
+    return StreamingResponse(
+        event_generator(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no",
+        },
+    )

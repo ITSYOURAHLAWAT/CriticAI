@@ -16,6 +16,7 @@ export const HISTORY_KEY = 'criticai_eval_history'
 // ─── Free LLM Models ──────────────────────────────────────────────────────────
 // All models listed here are 100% free — no credit card required.
 export const QUICK_MODELS = [
+  { label: 'GPT-OSS 20B', value: 'groq/openai/gpt-oss-20b', provider: 'Groq', color: '#7C3AED' },
   // Groq (console.groq.com — free, no card)
   { label: 'Llama 3.3 70B', value: 'llama-3.3-70b-versatile', provider: 'Groq', free: true, color: '#7C3AED' },
   { label: 'Llama 3 70B', value: 'llama3-70b-8192', provider: 'Groq', free: true, color: '#7C3AED' },

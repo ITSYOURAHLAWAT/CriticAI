@@ -3,8 +3,8 @@ import { NavLink } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import {
   LayoutDashboard, Zap, BarChart2, GitCompare, FileText, Shield,
-  Settings, Brain, History, FlaskConical, CreditCard, Swords,
-  LayoutTemplate, Gauge, TrendingUp, ListOrdered,
+  Settings, Layers, History, FlaskConical, CreditCard, Swords,
+  LayoutTemplate, Gauge, TrendingUp, ListOrdered, Users, BookOpen, WandSparkles,
 } from 'lucide-react'
 import axios from 'axios'
 import { API_BASE } from '../config'
@@ -14,6 +14,9 @@ const NAV_GROUPS = [
     label: 'EVALUATE',
     items: [
       { to: '/run',       icon: Zap,           label: 'Run Evaluation' },
+      { to: '/debate',    icon: Users,         label: 'Debate Panel',  badge: 'New' },
+      { to: '/rag', icon: BookOpen, label: 'RAG Evaluation' },
+      { to: '/optimizer', icon: WandSparkles, label: 'Prompt Optimizer' },
       { to: '/batch',     icon: ListOrdered,   label: 'Batch Queue',   badge: 'New' },
       { to: '/templates', icon: LayoutTemplate, label: 'Templates' },
       { to: '/playground',icon: FlaskConical,  label: 'Playground' },
@@ -71,18 +74,13 @@ export default function Sidebar({ apiStatus = 'waking', lastApiError = null, onR
   }, [])
 
   return (
-    <aside
-      className="flex flex-col h-screen shrink-0 z-40"
-      style={{
-        width: 220,
-        background: 'var(--bg-surface)',
-        borderRight: '1px solid var(--border-subtle)',
-      }}
+    <aside aria-label="Workspace navigation"
+      className="flex flex-col h-full shrink-0 z-40 rounded-2xl glass-dock surface-3d"
+      style={{ width: 224 }}
     >
       {/* Logo */}
       <div
-        className="flex items-center gap-2.5 px-4 py-3.5"
-        style={{ borderBottom: '1px solid var(--border-subtle)' }}
+        className="flex items-center gap-2.5 px-4 py-3.5 border-b border-white/[0.08]"
       >
         <div
           className="flex items-center justify-center rounded-xl shrink-0"
@@ -92,10 +90,10 @@ export default function Sidebar({ apiStatus = 'waking', lastApiError = null, onR
             boxShadow: '0 0 14px rgba(124,58,237,0.45)',
           }}
         >
-          <Brain size={17} className="text-white" />
+          <Layers size={21} className="text-white" />
         </div>
         <div>
-          <div className="font-bold text-sm gradient-text leading-tight">CriticAI</div>
+          <div className="font-extrabold text-lg tracking-tight leading-tight">Critic<span className="text-cyan-300">AI</span></div>
           <div className="text-[10px] text-slate-600">LLM Evaluator</div>
         </div>
       </div>
@@ -113,11 +111,12 @@ export default function Sidebar({ apiStatus = 'waking', lastApiError = null, onR
                   key={to}
                   to={to}
                   end={end}
+                  title={label} aria-label={label}
                   className={({ isActive }) =>
-                    `relative flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 group
+                    `relative flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all duration-200 group
                     ${isActive
-                      ? red ? 'text-red-400' : 'text-violet-300'
-                      : 'text-slate-500 hover:text-slate-300 hover:bg-white/[0.04]'}`
+                      ? red ? 'text-red-300 translate-x-0.5' : 'text-violet-200 translate-x-0.5'
+                      : 'text-slate-400 hover:text-slate-100 hover:bg-white/[0.05] hover:translate-x-0.5'}`
                   }
                 >
                   {({ isActive }) => (
@@ -125,18 +124,22 @@ export default function Sidebar({ apiStatus = 'waking', lastApiError = null, onR
                       {/* Active indicator */}
                       {isActive && (
                         <span
-                          className="absolute left-0 top-1/2 -translate-y-1/2 w-[2px] h-4 rounded-full"
+                          className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-4 rounded-full"
                           style={{
-                            background: red ? '#EF4444' : '#7C3AED',
-                            boxShadow: red ? '0 0 6px #ef4444' : '0 0 6px #7C3AED',
+                            background: red ? '#EF4444' : 'linear-gradient(180deg, #8B5CF6, #06B6D4)',
+                            boxShadow: red ? '0 0 10px #ef4444' : '0 0 10px #7C3AED',
                           }}
                         />
                       )}
                       {/* Active bg */}
                       {isActive && (
                         <span
-                          className="absolute inset-0 rounded-lg"
-                          style={{ background: red ? 'rgba(239,68,68,0.08)' : 'rgba(124,58,237,0.1)' }}
+                          className="absolute inset-0 rounded-xl border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
+                          style={{
+                            background: red
+                              ? 'linear-gradient(90deg, rgba(239,68,68,0.16), rgba(239,68,68,0.04))'
+                              : 'linear-gradient(90deg, rgba(124,58,237,0.22), rgba(6,182,212,0.08))',
+                          }}
                         />
                       )}
                       <Icon
@@ -183,10 +186,9 @@ export default function Sidebar({ apiStatus = 'waking', lastApiError = null, onR
       </nav>
 
       {/* API status footer */}
-      <div className="px-3 py-3" style={{ borderTop: '1px solid var(--border-subtle)' }}>
+      <div className="px-3 py-3 border-t border-white/[0.08]">
         <div
-          className="flex items-center gap-2 px-3 py-2 rounded-xl"
-          style={{ background: 'var(--bg-elevated)' }}
+          className="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-950/70 border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]"
           title={lastApiError ? `${API_BASE} — ${lastApiError}` : API_BASE}
         >
           <span

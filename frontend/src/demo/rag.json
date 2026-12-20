@@ -1,0 +1,88 @@
+{
+  "model": "openai/gpt-oss-20b",
+  "inputs": {
+    "document": "Orbit Bike Share • Member handbook\n\nMembership costs $12 a month. Each member can take up to six rides per day. The first 45 minutes of every ride are included, then each additional minute costs $0.15.\n\nBikes must be returned to an Orbit docking station. A green light confirms the return. If the station is full, the rider can request 15 extra minutes at no charge using the app.\n\nMembers can pause their subscription for up to 60 days. Cancellation takes effect on the next billing date. Annual memberships are refundable within 14 days if no rides have been taken.",
+    "filename": "Orbit-handbook.txt"
+  },
+  "events": [
+    {
+      "stage": "extract"
+    },
+    {
+      "stage": "questions",
+      "count": 1
+    },
+    {
+      "stage": "retrieve",
+      "questions": [
+        "What is the monthly cost for an Orbit Bike Share membership?",
+        "How many rides can a member take per day and what is the charge for minutes beyond the first 45?",
+        "Under what conditions is an annual Orbit Bike Share membership refundable?"
+      ]
+    },
+    {
+      "stage": "evaluate",
+      "method": "MiniLM · cosine"
+    },
+    {
+      "stage": "grade"
+    },
+    {
+      "stage": "result",
+      "question": "What is the monthly cost for an Orbit Bike Share membership?",
+      "answer": "$12 a month",
+      "grade": {
+        "faithfulness": 10,
+        "relevance": 10,
+        "reason": "The answer correctly states the monthly cost of $12 a month, exactly as in the passage."
+      },
+      "sources": [
+        {
+          "page": 1,
+          "text": "Orbit Bike Share • Member handbook Membership costs $12 a month. Each member can take up to six rides per day. The first 45 minutes of every ride are included, then each additional minute costs $0.15. Bikes must be returned to an Orbit docking station. A green light confirms the return. If the station is full, the rider can request 15 extra minutes at no charge using the app. Members can pause their subscription for up to 60 days. Cancellation takes effect on the next billing date. Annual memberships are refundable within 14 days if no rides have been taken."
+        }
+      ],
+      "citation": 1,
+      "quote": "Membership costs $12 a month."
+    },
+    {
+      "stage": "result",
+      "question": "How many rides can a member take per day and what is the charge for minutes beyond the first 45?",
+      "answer": "Up to six rides per day; after 45 minutes each extra minute costs $0.15",
+      "grade": {
+        "faithfulness": 10,
+        "relevance": 10,
+        "reason": "The answer accurately reports up to six rides per day and $0.15 per minute after 45 minutes, matching the passage."
+      },
+      "sources": [
+        {
+          "page": 1,
+          "text": "Orbit Bike Share • Member handbook Membership costs $12 a month. Each member can take up to six rides per day. The first 45 minutes of every ride are included, then each additional minute costs $0.15. Bikes must be returned to an Orbit docking station. A green light confirms the return. If the station is full, the rider can request 15 extra minutes at no charge using the app. Members can pause their subscription for up to 60 days. Cancellation takes effect on the next billing date. Annual memberships are refundable within 14 days if no rides have been taken."
+        }
+      ],
+      "citation": 1,
+      "quote": "Each member can take up to six rides per day. The first 45 minutes of every ride are included, then each additional minute costs $0.15."
+    },
+    {
+      "stage": "result",
+      "question": "Under what conditions is an annual Orbit Bike Share membership refundable?",
+      "answer": "Within 14 days if no rides have been taken",
+      "grade": {
+        "faithfulness": 10,
+        "relevance": 10,
+        "reason": "The answer correctly states that annual memberships are refundable within 14 days if no rides have been taken, as stated in the passage."
+      },
+      "sources": [
+        {
+          "page": 1,
+          "text": "Orbit Bike Share • Member handbook Membership costs $12 a month. Each member can take up to six rides per day. The first 45 minutes of every ride are included, then each additional minute costs $0.15. Bikes must be returned to an Orbit docking station. A green light confirms the return. If the station is full, the rider can request 15 extra minutes at no charge using the app. Members can pause their subscription for up to 60 days. Cancellation takes effect on the next billing date. Annual memberships are refundable within 14 days if no rides have been taken."
+        }
+      ],
+      "citation": 1,
+      "quote": "Annual memberships are refundable within 14 days if no rides have been taken."
+    },
+    {
+      "stage": "complete"
+    }
+  ]
+}

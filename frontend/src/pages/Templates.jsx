@@ -7,6 +7,7 @@ import {
   LayoutTemplate, Search, Eye, ArrowRight, Plus, Trash2, X,
   Check, AlertCircle, Clock, Shield, Sparkles, Layers, FileText, CheckCircle2
 } from 'lucide-react'
+import { TiltCard } from '../components/ui3d'
 
 const CATEGORIES = ['All', 'Business', 'Technical', 'Safety-Critical', 'Education', 'Security', 'Creative', 'Analytical', 'Legal', 'Custom']
 
@@ -297,9 +298,10 @@ export default function Templates() {
             const isCustom = !template.is_builtin
 
             return (
-              <div
+              <TiltCard
                 key={template.id}
-                className="rounded-2xl glass p-5 flex flex-col justify-between hover:scale-[1.01] hover:border-violet-500/40 transition-all group relative border border-white/10"
+                spotlightColor="rgba(124,58,237,0.18)"
+                innerClassName="p-5 flex flex-col justify-between group relative"
               >
                 {/* Header info */}
                 <div className="space-y-3">
@@ -407,7 +409,7 @@ export default function Templates() {
                     <Eye size={13} /> Preview
                   </button>
                 </div>
-              </div>
+              </TiltCard>
             )
           })}
         </div>

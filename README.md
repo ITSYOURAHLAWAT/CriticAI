@@ -73,6 +73,22 @@ Most LLM evaluation tools require paid SaaS seats or manual scripts. **CriticAI*
 
 ---
 
+## Recruiter demo
+
+Open `/demo` or choose **Demo Mode** in the top bar. The agent workflow, [RAG Studio](frontend/src/demo/rag.json) and [Prompt Optimizer](frontend/src/demo/optimizer.json) replay saved Groq GPT-OSS 20B responses to fictional inputs. Direct links are `/demo/debate`, `/demo/rag` and `/demo/optimizer`. Playback runs locally in the frontend without backend services or keys. Playback timing is compressed. Per-node latency reflects the original run, including retries. Use **Exit demo** to return to live mode.
+
+## Three-minute demo
+
+Start the backend and frontend using [Quick Start](#quick-start). Install the backend requirements including `pypdf`. Set `GROQ_API_KEY` on the server for both studios and `GEMINI_API_KEY` for the debate.
+
+1. **RAG Evaluation Studio** (`/rag`). Choose **Load example** and **Evaluate document**. Inspect highlighted quotes, then ask a question the handbook cannot answer. PDF, TXT and Markdown uploads support up to 5 MB, 60 PDF pages and roughly 16,000 words. PDFs need selectable text.
+2. **Automatic Prompt Optimizer** (`/optimizer`). Load the example and run **Optimize prompt**. Compare answers side by side, inspect each rating and copy the revision. Both variants use the same example. A randomized blind comparison can favor either version.
+3. **Debate Panel** (`/debate`). Load a pitch, start the panel and select nodes in the workflow to inspect live progress. Three independent reviews feed a consensus check. Disagreement above 50 triggers cross-debate before the judge.
+
+Gemini starts each debate. On a Gemini quota or rate limit (429), or a high-demand overload (503), the affected node retries on Groq GPT-OSS 20B using `GROQ_API_KEY`. Subsequent steps in that debate use Groq. Previously completed work stays intact. The submission, guidance and relevant debate context can be sent to both providers. Inspect the workflow nodes, telemetry or exported Markdown for per-step attribution. Missing credentials and unrelated errors remain visible.
+
+The studios stream progress over SSE from `POST /api/studio/rag` (multipart document and optional question) and `POST /api/studio/optimize` (JSON prompt and optional example). Retrieval uses cached Chroma MiniLM embeddings when available and local TF-IDF otherwise. Sampled passages, retrieved text, questions, prompts and answers may go to Groq GPT-OSS 20B. Use non-sensitive demo data. The UI shows model estimates. A highlighted quote confirms a text match. Check whether it supports the answer.
+
 ## Live Deployment
 
 | Surface | URL | Platform |

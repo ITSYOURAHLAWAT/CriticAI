@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react'
+import useEvaluatedModels from '../hooks/useEvaluatedModels'
 import axios from 'axios'
 import { API_BASE } from '../config'
 import {
@@ -9,6 +10,7 @@ import {
   Trophy, GitCompare, AlertCircle, RefreshCw, Sparkles,
   TrendingUp, Shield, CheckCircle2, XCircle, Clock, Zap,
 } from 'lucide-react'
+import { TiltCard, RadialGauge } from '../components/ui3d'
 
 const MODEL_COLORS = ['#7C3AED', '#06B6D4', '#F59E0B']
 const MODEL_GLOW   = ['rgba(124,58,237,0.35)', 'rgba(6,182,212,0.35)', 'rgba(245,158,11,0.35)']
@@ -55,10 +57,13 @@ function WinnerChip({ model, color }) {
 }
 
 export default function Compare({ evalHistory }) {
-  const modelsList = [...new Set(evalHistory.map((e) => e.model))]
+  const modelsList = useEvaluatedModels(evalHistory)
   const defaults = modelsList.slice(0, 2)
 
   const [selectedModels, setSelectedModels] = useState(defaults.length >= 1 ? defaults : [])
+  useEffect(() => {
+    if (!selectedModels.length && modelsList.length) setSelectedModels(modelsList.slice(0, 2))
+  }, [selectedModels, modelsList])
   const [customInput, setCustomInput] = useState('')
   const [comparisonData, setComparisonData] = useState(null)
   const [loading, setLoading] = useState(false)
@@ -254,12 +259,10 @@ export default function Compare({ evalHistory }) {
         <>
           {/* Overall Winner Banner */}
           {overallWinner && topScore > 0 && (
-            <div
-              className="rounded-2xl p-5 flex items-center justify-between border"
-              style={{
-                background: `linear-gradient(135deg, ${MODEL_GLOW[overallWinnerIdx]}, rgba(0,0,0,0.4))`,
-                borderColor: MODEL_COLORS[overallWinnerIdx] + '60',
-              }}
+            <TiltCard
+              maxTilt={3}
+              spotlightColor={MODEL_GLOW[overallWinnerIdx]}
+              innerClassName="p-5 flex items-center justify-between gap-4"
             >
               <div className="flex items-center gap-4">
                 <div
@@ -274,27 +277,31 @@ export default function Compare({ evalHistory }) {
                   <p className="text-xs text-slate-400 mt-0.5">Highest composite health score across all evaluation metrics</p>
                 </div>
               </div>
-              <div
-                className="text-3xl font-black"
-                style={{ color: MODEL_COLORS[overallWinnerIdx] }}
-              >
-                {topScore}<span className="text-lg font-semibold text-slate-500">/100</span>
-              </div>
-            </div>
+              <RadialGauge
+                score={topScore}
+                max={100}
+                size={76}
+                strokeWidth={7}
+                label="Composite"
+                decimals={0}
+                color={MODEL_COLORS[overallWinnerIdx]}
+              />
+            </TiltCard>
           )}
 
           {/* Model Cards Row */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className={`grid grid-cols-1 gap-4 ${selectedModels.length === 3 ? 'lg:grid-cols-3' : selectedModels.length === 2 ? 'md:grid-cols-2' : ''}`}>
             {selectedModels.map((m, idx) => {
               const data = comparisonData?.[m]
               const noData = !data || data.status !== 'available'
               const color = MODEL_COLORS[idx % MODEL_COLORS.length]
               const isWinner = overallWinner === m
               return (
-                <div
+                <TiltCard
                   key={m}
-                  className="rounded-2xl p-5 glass space-y-4 relative overflow-hidden"
-                  style={{ borderTop: `3px solid ${color}` }}
+                  isCompleted={isWinner}
+                  spotlightColor={`${color}26`}
+                  innerClassName="p-5 space-y-4 relative overflow-hidden"
                 >
                   {/* Subtle background glow */}
                   <div
@@ -323,11 +330,20 @@ export default function Compare({ evalHistory }) {
                   ) : (
                     <div className="space-y-3 relative">
                       {/* Big health score */}
-                      <div className="flex items-end justify-between pb-2 border-b border-white/5">
-                        <span className="text-xs text-slate-500">Health Score</span>
-                        <span className="text-2xl font-black" style={{ color }}>
-                          {getScore(data, 'health_score')}<span className="text-sm font-normal text-slate-500">/100</span>
-                        </span>
+                      <div className="flex items-center justify-between pb-3 border-b border-white/10">
+                        <div>
+                          <span className="text-xs text-slate-400 block">Health Score</span>
+                          <span className="text-xs text-slate-500">Composite quality</span>
+                        </div>
+                        <RadialGauge
+                          score={getScore(data, 'health_score')}
+                          max={100}
+                          size={66}
+                          strokeWidth={6}
+                          label="Health"
+                          decimals={0}
+                          color={color}
+                        />
                       </div>
 
                       {/* Stats row */}
@@ -374,7 +390,7 @@ export default function Compare({ evalHistory }) {
                       </div>
                     </div>
                   )}
-                </div>
+                </TiltCard>
               )
             })}
           </div>

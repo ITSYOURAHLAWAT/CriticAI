@@ -499,7 +499,7 @@ export default function BatchQueue() {
           {/* Right Side (w-80) — Settings & Presets */}
           <div className="space-y-6">
             {/* Presets Card */}
-            <div className="glass rounded-2xl p-5 border border-white/10 space-y-3">
+            <div className="glass-panel rounded-2xl p-5 space-y-3">
               <h4 className="font-bold text-white text-xs uppercase tracking-wider">Quick Presets</h4>
               <div className="space-y-2">
                 <button
@@ -529,7 +529,7 @@ export default function BatchQueue() {
             </div>
 
             {/* Batch Settings Card */}
-            <div className="glass rounded-2xl p-5 border border-white/10 space-y-4">
+            <div className="glass-panel rounded-2xl p-5 space-y-4">
               <h4 className="font-bold text-white text-xs uppercase tracking-wider">Batch Settings</h4>
 
               {/* Continue on Failure Toggle */}

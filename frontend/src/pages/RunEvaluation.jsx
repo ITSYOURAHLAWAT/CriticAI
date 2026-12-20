@@ -9,6 +9,7 @@ import {
 } from 'lucide-react'
 import { API_BASE, QUICK_MODELS, PROMPT_CATEGORIES, PROVIDER_COLORS } from '../config'
 import { fadeUp, stagger } from '../lib/animations'
+import { TiltCard } from '../components/ui3d'
 
 const STAGES = [
   { key: 'test_generator', label: 'Generate Tests', icon: '🧪', color: '#7C3AED' },
@@ -41,7 +42,7 @@ const LOG_EMOJI = {
 export default function RunEvaluation({ addEval }) {
   const navigate = useNavigate()
   const location = useLocation()
-  const [model, setModel] = useState('llama-3.3-70b-versatile')
+  const [model, setModel] = useState(QUICK_MODELS[0].value)
   const [category, setCategory] = useState('all')
   const [numTests, setNumTests] = useState(10)
   const [includeRedteam, setIncludeRedteam] = useState(true)
@@ -284,10 +285,9 @@ export default function RunEvaluation({ addEval }) {
 
       while (true) {
         const { value, done } = await reader.read()
-        if (done) break
-        buffer += decoder.decode(value, { stream: true })
+        buffer += done ? decoder.decode() + '\n\n' : decoder.decode(value, { stream: true })
 
-        const parts = buffer.split('\n\n')
+        const parts = buffer.split(/\r?\n\r?\n/)
         buffer = parts.pop()
 
         for (const part of parts) {
@@ -305,7 +305,9 @@ export default function RunEvaluation({ addEval }) {
           const emoji = LOG_EMOJI[stage] || '⚡'
           addLog(emoji, message)
 
-          if (stage === 'summary_ready') {
+          if (stage === 'simulation_warning') {
+            toast(message, { icon: '⚠️', duration: 12000 })
+          } else if (stage === 'summary_ready') {
             toast((t) => (
               <div className="flex flex-col gap-2.5 p-1">
                 <div className="flex items-center gap-2">
@@ -314,7 +316,7 @@ export default function RunEvaluation({ addEval }) {
                   </span>
                   <div>
                     <h4 className="text-xs font-bold text-slate-100">AI Summary Verdict Ready!</h4>
-                    <p className="text-[10px] text-slate-400 mt-0.5">Overall Grade: <span className="font-bold text-violet-400 font-mono-crisp">{event.summary?.overall_grade || 'A'}</span></p>
+                    <p className="text-[10px] text-slate-400 mt-0.5">Overall Grade: <span className="font-bold text-violet-400 font-mono-crisp">{event.summary?.overall_grade || '—'}</span></p>
                   </div>
                 </div>
                 <div className="flex gap-2 justify-end">
@@ -370,10 +372,12 @@ export default function RunEvaluation({ addEval }) {
               setIsRunning(false)
               navigate(`/results?model=${encodeURIComponent(model)}`)
             }, 1800)
+            return
           } else if (stage === 'error') {
             addLog('❌', `Pipeline error: ${message}`)
             toast.error(`Evaluation failed: ${message}`)
             setIsRunning(false)
+            return
           } else {
             const stageIdx = STAGE_MAP[stage]
             if (stageIdx !== undefined) {
@@ -384,6 +388,7 @@ export default function RunEvaluation({ addEval }) {
             }
           }
         }
+        if (done) throw new Error('The evaluation stream ended without a result.')
       }
     } catch (err) {
       if (err.name === 'AbortError') return
@@ -414,23 +419,22 @@ export default function RunEvaluation({ addEval }) {
       variants={stagger}
       initial="hidden"
       animate="visible"
-      className="p-6 max-w-4xl mx-auto space-y-6"
+      className="p-6 max-w-5xl mx-auto space-y-6"
     >
       {/* Title */}
       <motion.div variants={fadeUp}>
-        <h1 className="text-2xl font-black text-white">Configure Evaluation Pipeline</h1>
-        <p className="text-slate-500 text-xs mt-0.5">Run automated category suites or upload your custom benchmark prompt dataset.</p>
+        <h1 className="text-2xl font-black text-white">Run Evaluation</h1>
+        <p className="text-slate-500 text-xs mt-0.5">Choose a test suite or upload your own prompts to benchmark a model.</p>
       </motion.div>
 
       {!isRunning ? (
         <motion.div
           variants={fadeUp}
-          className="rounded-2xl p-7 space-y-6 relative"
-          style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)' }}
+          className="rounded-2xl p-7 space-y-6 relative glass-panel"
         >
           {/* Header Row with Load Template Button */}
           <div className="flex items-center justify-between">
-            <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Evaluation Config</span>
+            <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Evaluation setup</span>
             <button
               type="button"
               onClick={() => {
@@ -439,7 +443,7 @@ export default function RunEvaluation({ addEval }) {
               }}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-cyan-500/30 text-cyan-300 hover:bg-cyan-500/10 font-bold text-xs transition-all shadow-sm"
             >
-              <LayoutTemplate size={13} /> 📋 Load Template
+              <LayoutTemplate size={13} /> Load Template
             </button>
           </div>
 
@@ -477,6 +481,7 @@ export default function RunEvaluation({ addEval }) {
               <button
                 key={tab.id}
                 type="button"
+                aria-pressed={evalMode === tab.id}
                 onClick={() => setEvalMode(tab.id)}
                 className={`flex-1 py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 transition-all ${
                   evalMode === tab.id ? `${tab.color} text-white shadow-lg` : 'text-slate-500 hover:text-slate-300'
@@ -494,31 +499,30 @@ export default function RunEvaluation({ addEval }) {
               type="text"
               value={model}
               onChange={(e) => setModel(e.target.value)}
-              placeholder="e.g. llama-3.3-70b-versatile, gemini-1.5-flash"
+              placeholder="e.g. groq/openai/gpt-oss-20b"
               className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white placeholder-slate-600 focus:outline-none focus:border-violet-500 font-mono-crisp text-xs"
             />
             
-            {/* Quick 3-col grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+            {/* Quick model selection */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1">
               {QUICK_MODELS.map((m) => {
                 const pc = PROVIDER_COLORS[m.provider] || {}
                 const isActive = model === m.value
                 return (
-                  <button
-                    key={m.value}
-                    type="button"
-                    onClick={() => setModel(m.value)}
-                    className="flex flex-col items-start p-2.5 rounded-xl border text-left transition-all group"
-                    style={{
-                      background: isActive ? 'rgba(124,58,237,0.15)' : 'var(--bg-elevated)',
-                      borderColor: isActive ? '#7C3AED' : 'var(--border-subtle)',
-                    }}
-                  >
-                    <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded mb-1" style={{ background: pc.bg, color: pc.text }}>
-                      {m.provider}
-                    </span>
-                    <span className="text-xs font-bold text-slate-200 truncate w-full font-mono-crisp">{m.label}</span>
-                  </button>
+                  <TiltCard key={m.value} maxTilt={7} innerClassName="h-full" className="model-tile">
+                    <button
+                      aria-pressed={isActive}
+                      type="button"
+                      onClick={() => setModel(m.value)}
+                      className="relative w-full h-full flex flex-col items-start p-3 rounded-xl text-left transition-all group"
+                    >
+                      <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded mb-1" style={{ background: pc.bg, color: pc.text }}>
+                        {m.provider}
+                      </span>
+                      <span className="text-xs font-bold text-slate-200 truncate w-full font-mono-crisp">{m.label}</span>
+                      {isActive && <Check size={14} className="absolute top-3 right-3 text-cyan-300" />}
+                    </button>
+                  </TiltCard>
                 )
               })}
             </div>
@@ -637,8 +641,7 @@ export default function RunEvaluation({ addEval }) {
         /* Running Pipeline View */
         <motion.div
           variants={fadeUp}
-          className="rounded-2xl p-7 space-y-6"
-          style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)' }}
+          className="rounded-2xl p-7 space-y-6 glass-panel"
         >
           <div className="flex items-center justify-between pb-4 border-b border-white/5">
             <div className="flex items-center gap-3">
@@ -660,24 +663,24 @@ export default function RunEvaluation({ addEval }) {
           </div>
 
           {/* Stage pills */}
-          <div className="grid grid-cols-5 gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-[repeat(auto-fit,minmax(100px,1fr))] gap-2.5">
             {STAGES.map((s, idx) => {
+              if (s.key === 'red_team' && !includeRedteam) return null
               const isDone = completedStages.has(idx)
               const isCurr = currentStage === idx
               return (
-                <div
+                <TiltCard
                   key={s.key}
-                  className={`p-3 rounded-xl border text-center transition-all ${
-                    isDone
-                      ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
-                      : isCurr
-                      ? 'border-violet-500/60 bg-violet-500/20 text-violet-200 animate-pulse'
-                      : 'border-white/5 bg-black/20 text-slate-600'
+                  isThinking={isCurr}
+                  isCompleted={isDone}
+                  maxTilt={3}
+                  innerClassName={`p-3 text-center ${
+                    isDone ? 'text-emerald-300' : isCurr ? 'text-violet-200' : 'text-slate-500'
                   }`}
                 >
                   <span className="text-base block mb-1">{s.icon}</span>
                   <span className="text-[10px] font-bold block truncate">{s.label}</span>
-                </div>
+                </TiltCard>
               )
             })}
           </div>

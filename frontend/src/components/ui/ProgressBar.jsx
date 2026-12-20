@@ -22,15 +22,15 @@ export function ProgressBar({ value = 0, max = 100, color = '#7C3AED', label, sh
         </div>
       )}
       <div
-        className="w-full overflow-hidden rounded-full"
-        style={{ height, background: 'var(--bg-elevated)' }}
+        className="w-full overflow-hidden rounded-full bg-slate-950/85 border border-white/10 shadow-[inset_0_1px_4px_rgba(0,0,0,0.7)]"
+        style={{ height }}
       >
         <div
           className="h-full rounded-full transition-all duration-700 ease-out"
           style={{
             width: `${width}%`,
-            background: `linear-gradient(90deg, ${color}99, ${color})`,
-            boxShadow: `0 0 8px ${color}60`,
+            background: `linear-gradient(90deg, ${color}aa, ${color})`,
+            boxShadow: `0 0 12px ${color}80`,
           }}
         />
       </div>

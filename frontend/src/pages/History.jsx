@@ -186,7 +186,7 @@ export default function History() {
       </motion.div>
 
       {/* Controls */}
-      <motion.div variants={fadeUp} className="rounded-2xl p-4 flex flex-col sm:flex-row gap-3 items-start sm:items-center" style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)' }}>
+      <motion.div variants={fadeUp} className="rounded-2xl p-4 flex flex-col sm:flex-row gap-3 items-start sm:items-center glass-panel">
         {/* Filter tabs */}
         <div className="flex gap-1.5 flex-wrap">
           {FILTERS.map(f => (
@@ -252,7 +252,7 @@ export default function History() {
 
       {/* Empty */}
       {!loading && !error && filtered.length === 0 && (
-        <motion.div variants={fadeUp} className="rounded-2xl p-14 flex flex-col items-center gap-4 text-center" style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)' }}>
+        <motion.div variants={fadeUp} className="rounded-2xl p-14 flex flex-col items-center gap-4 text-center glass-panel">
           <div className="p-4 rounded-2xl" style={{ background: 'rgba(124,58,237,0.08)' }}>
             <Inbox size={32} className="text-violet-700" />
           </div>
@@ -285,8 +285,7 @@ export default function History() {
             <motion.div
               variants={fadeUp}
               key={ev.id}
-              className="rounded-2xl p-5 flex gap-4 items-center hover:border-violet-500/30 transition-all cursor-default group"
-              style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)' }}
+              className="rounded-2xl p-5 flex gap-4 items-center glass-panel elevate-3d cursor-default group"
             >
               {/* Status line */}
               <div

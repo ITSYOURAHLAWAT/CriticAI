@@ -5,6 +5,7 @@ import { BarChart2, Zap, TrendingUp, Activity, CheckCircle2, XCircle, RefreshCw,
 import { API_BASE } from '../config'
 import { fadeUp, stagger } from '../lib/animations'
 import { SkeletonCard, SkeletonRow } from '../components/ui/Skeleton'
+import { TiltCard, RadialGauge } from '../components/ui3d'
 
 function relativeTime(isoStr) {
   if (!isoStr) return ''
@@ -95,10 +96,10 @@ export default function Dashboard() {
       className="p-6 max-w-6xl mx-auto space-y-6"
     >
       {/* Header */}
-      <motion.div variants={fadeUp} className="flex items-center justify-between">
+      <motion.div variants={fadeUp} className="flex flex-wrap gap-3 items-center justify-between">
         <div>
           <h1 className="text-2xl font-black text-white">Dashboard</h1>
-          <p className="text-xs text-slate-500 mt-0.5">Real-time stats from your evaluation database</p>
+          <p className="text-xs text-slate-500 mt-0.5">Model performance across all evaluations</p>
         </div>
         <div className="flex gap-2">
           <button
@@ -156,17 +157,22 @@ export default function Dashboard() {
 
       {/* Best model banner */}
       {stats?.best_model && (
-        <motion.div variants={fadeUp} className="rounded-2xl p-4 flex items-center gap-4" style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', borderLeft: '3px solid #7C3AED' }}>
-          <div className="p-2 rounded-xl" style={{ background: 'rgba(124,58,237,0.15)' }}>
-            <TrendingUp size={16} className="text-violet-400" />
-          </div>
-          <div>
-            <p className="text-[10px] text-slate-500 font-semibold uppercase tracking-wider">Best Model</p>
-            <p className="text-white font-bold text-sm">
-              {stats.best_model}
-              <span className="ml-2 text-xs font-normal text-violet-400">{stats.best_score}% pass rate</span>
-            </p>
-          </div>
+        <motion.div variants={fadeUp}>
+          <TiltCard maxTilt={3} spotlightColor="rgba(124,58,237,0.22)" innerClassName="leader p-5 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-4">
+              <div className="p-2.5 rounded-xl bg-violet-500/15 border border-violet-400/30 shadow-[0_0_18px_rgba(124,58,237,0.25)]">
+                <TrendingUp size={17} className="text-violet-300" />
+              </div>
+              <div>
+                <p className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Best Performing Model</p>
+                <p className="text-white font-bold text-xl tracking-tight break-all">
+                  {stats.best_model}
+                  <span className="block text-xs font-semibold text-emerald-300">Highest pass rate</span>
+                </p>
+              </div>
+            </div>
+            <RadialGauge score={stats.best_score} max={100} size={88} strokeWidth={6} label="" suffix="%" decimals={0} />
+          </TiltCard>
         </motion.div>
       )}
 
@@ -175,21 +181,17 @@ export default function Dashboard() {
         {loadingStats
           ? [1,2,3,4].map(i => <SkeletonCard key={i} rows={2} />)
           : STAT_CARDS.map(card => (
-              <motion.div
-                key={card.key}
-                variants={fadeUp}
-                className="relative overflow-hidden rounded-2xl p-5 group"
-                style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', transition: 'border-color 0.2s' }}
-                whileHover={{ borderColor: `${card.color}44`, boxShadow: `0 0 28px ${card.color}18` }}
-              >
-                <div className="absolute -top-6 -right-6 w-20 h-20 rounded-full opacity-[0.07] blur-2xl" style={{ background: card.color }} />
-                <div className="flex items-start justify-between mb-4">
-                  <div className="p-2 rounded-xl" style={{ background: `${card.color}18`, border: `1px solid ${card.color}30` }}>
-                    <card.icon size={15} style={{ color: card.color }} />
+              <motion.div key={card.key} variants={fadeUp}>
+                <TiltCard spotlightColor={`${card.color}28`} maxTilt={5} innerClassName="metric p-5 group">
+                  <div className="pointer-events-none absolute -top-6 -right-6 w-20 h-20 rounded-full opacity-[0.12] blur-2xl" style={{ background: card.color }} />
+                  <div className="flex items-start justify-between mb-4">
+                    <div className="p-2 rounded-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]" style={{ background: `${card.color}1f`, border: `1px solid ${card.color}40` }}>
+                      <card.icon size={15} style={{ color: card.color }} />
+                    </div>
+                    <span className="text-[9px] font-bold uppercase tracking-widest text-slate-400">{card.label}</span>
                   </div>
-                  <span className="text-[9px] font-bold uppercase tracking-widest text-slate-600">{card.label}</span>
-                </div>
-                <p className="text-3xl font-black text-white font-mono-crisp">{card.format(stats?.[card.key])}</p>
+                  <p className="text-3xl font-bold text-white tracking-tight tabular-nums">{card.format(stats?.[card.key])}</p>
+                </TiltCard>
               </motion.div>
             ))}
       </motion.div>
@@ -222,8 +224,8 @@ export default function Dashboard() {
       )}
 
       {/* Recent evaluations */}
-      <motion.div variants={fadeUp} className="rounded-2xl overflow-hidden" style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)' }}>
-        <div className="flex items-center justify-between px-5 py-4" style={{ borderBottom: '1px solid var(--border-subtle)' }}>
+      <motion.div variants={fadeUp} className="rounded-2xl overflow-hidden glass-panel">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.08]">
           <div className="flex items-center gap-2">
             <BarChart2 size={14} className="text-violet-400" />
             <h2 className="text-sm font-bold text-slate-200">Recent Evaluations</h2>

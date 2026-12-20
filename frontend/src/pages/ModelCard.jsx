@@ -8,6 +8,7 @@ import {
   TrendingUp, Activity, ExternalLink
 } from 'lucide-react'
 import { API_BASE, PROVIDER_COLORS } from '../config'
+import { TiltCard } from '../components/ui3d'
 
 // Helper for relative time
 function relativeTime(isoStr) {
@@ -68,6 +69,7 @@ export default function ModelCard() {
   const modelList = useMemo(() => {
     const map = {}
     evaluations.forEach(ev => {
+      if (ev.status === 'running' || ev.status === 'failed') return
       if (!map[ev.model]) {
         map[ev.model] = ev
       }
@@ -315,10 +317,10 @@ export default function ModelCard() {
   }, [cardMarkdown])
 
   return (
-    <div className="flex h-[calc(100vh-64px)] overflow-hidden text-slate-200">
+    <div className="flex h-full overflow-hidden text-slate-200">
       
       {/* LEFT PANEL: SELECT MODEL */}
-      <div className="w-72 border-r border-white/5 bg-black/30 flex flex-col shrink-0">
+      <div className="w-72 border-r border-white/10 bg-slate-950/50 backdrop-blur-xl flex flex-col shrink-0">
         <div className="p-4 border-b border-white/5 bg-black/10 flex items-center gap-2">
           <Server size={16} className="text-violet-400" />
           <h2 className="text-sm font-bold tracking-wide text-slate-100">Select Model</h2>
@@ -342,7 +344,8 @@ export default function ModelCard() {
             modelList.map(item => {
               const isActive = selectedModel === item.model
               const p = (item.provider || 'other').toLowerCase()
-              const pc = PROVIDER_COLORS[p] || PROVIDER_COLORS.other
+              const pc = Object.entries(PROVIDER_COLORS).find(([name]) => name.toLowerCase() === p)?.[1]
+                ?? { bg: 'var(--bg-elevated)', border: 'var(--border-default)', text: 'var(--text-secondary)' }
               const gs = getGradeStyle(item.pass_rate >= 90 ? 'A' : item.pass_rate >= 80 ? 'B' : item.pass_rate >= 70 ? 'C' : item.pass_rate >= 60 ? 'D' : 'F')
               
               return (
@@ -480,21 +483,20 @@ export default function ModelCard() {
                   <div className="space-y-6 max-w-4xl select-none animate-fade-in">
                     
                     {/* Verdict Card */}
-                    <div className="p-5 rounded-2xl bg-white/5 border border-white/10 space-y-3 shadow-sm relative overflow-hidden">
-                      <div className="absolute right-0 top-0 w-24 h-24 bg-violet-500/5 rounded-full blur-2xl pointer-events-none" />
+                    <TiltCard maxTilt={3} spotlightColor="rgba(124,58,237,0.18)" innerClassName="p-5 space-y-3 relative overflow-hidden">
                       <div className="flex items-center gap-2">
                         <TrendingUp size={16} className="text-violet-400" />
                         <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">Verdict & Review</h3>
                       </div>
-                      <p className="text-sm font-medium text-slate-200 leading-relaxed italic border-l-2 border-violet-500/50 pl-4 bg-violet-500/[0.02] py-2 rounded-r-lg">
+                      <p className="text-sm font-medium text-slate-200 leading-relaxed italic border-l-2 border-violet-500/50 pl-4 bg-violet-500/[0.04] py-2 rounded-r-lg">
                         "{parsedData.overallVerdict.replace(/>/g, '').trim()}"
                       </p>
-                    </div>
+                    </TiltCard>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       
                       {/* Metric Summary Table */}
-                      <div className="rounded-2xl border border-white/10 bg-black/20 p-5 space-y-4">
+                      <div className="rounded-2xl glass-panel p-5 space-y-4">
                         <div className="flex items-center gap-2">
                           <Activity size={16} className="text-violet-400" />
                           <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">Evaluation Metrics</h3>
@@ -505,7 +507,11 @@ export default function ModelCard() {
                               {parsedData.summaryTable.map((row, idx) => (
                                 <tr key={idx} className={idx % 2 === 0 ? 'bg-white/[0.02]' : 'bg-transparent'}>
                                   <td className="py-2.5 px-4 font-semibold text-slate-400">{row.metric}</td>
-                                  <td className="py-2.5 px-4 font-bold text-slate-100">{row.value}</td>
+                                  <td className="py-2.5 px-4 font-bold text-slate-100">
+                                    {row.metric === 'Health Score'
+                                      ? row.value.replace(/^\d+\.\d+/, score => Number(score).toFixed(1))
+                                      : row.value}
+                                  </td>
                                 </tr>
                               ))}
                             </tbody>
@@ -514,7 +520,7 @@ export default function ModelCard() {
                       </div>
 
                       {/* Performance Category Progress Bars */}
-                      <div className="rounded-2xl border border-white/10 bg-black/20 p-5 space-y-4">
+                      <div className="rounded-2xl glass-panel p-5 space-y-4">
                         <div className="flex items-center gap-2">
                           <Activity size={16} className="text-cyan-400" />
                           <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">Category Scores</h3>

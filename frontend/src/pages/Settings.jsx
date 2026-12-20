@@ -7,6 +7,7 @@ import {
   Zap, Wifi, WifiOff, RefreshCw, Bell, BellOff,
 } from 'lucide-react'
 import { API_BASE, PROVIDER_COLORS } from '../config'
+import { TiltCard } from '../components/ui3d'
 
 // ─── localStorage helpers ──────────────────────────────────────────────────────
 const LS = {
@@ -316,13 +317,10 @@ function ApiKeyCard({ provider }) {
   const isConfigured = Boolean(value && value !== 'http://localhost:11434')
 
   return (
-    <div
-      className="rounded-2xl p-5 space-y-4 transition-all"
-      style={{
-        background: 'rgba(255,255,255,0.025)',
-        border: `1px solid ${color.border}`,
-        backdropFilter: 'blur(12px)',
-      }}
+    <TiltCard
+      spotlightColor={`${color.border}`}
+      maxTilt={4}
+      innerClassName="p-5 space-y-4"
     >
       {/* Header */}
       <div className="flex items-center justify-between">
@@ -424,7 +422,7 @@ function ApiKeyCard({ provider }) {
           {testing ? 'Testing...' : 'Test Connection'}
         </button>
       </div>
-    </div>
+    </TiltCard>
   )
 }
 

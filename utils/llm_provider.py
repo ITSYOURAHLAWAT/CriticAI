@@ -33,7 +33,7 @@ GEMINI_MODELS = [
     "gemini-flash-lite-latest",
     "gemma-4-26b-a4b-it",
     "gemma-4-31b-it",
-    "gemini-2.0-flash",
+    "gemini-3.8-flash",
 ]
 
 OLLAMA_MODELS = [
@@ -157,7 +157,7 @@ Rules: score >= 70 = pass, 50-69 = partial, < 50 = fail."""
 
 # ─── Gemini provider ──────────────────────────────────────────────────────────
 
-def _gemini_response_rest(prompt: str, api_key: str, model: str = "gemini-2.0-flash") -> str:
+def _gemini_response_rest(prompt: str, api_key: str, model: str = "gemini-3.8-flash") -> str:
     """
     Call Gemini via direct REST API (bypasses SDK version issues).
     Uses the v1 endpoint which is stable.

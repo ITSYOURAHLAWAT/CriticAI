@@ -11,10 +11,9 @@ export function EmptyState({ icon: Icon, title, description, action, actionLabel
       className="flex flex-col items-center gap-4 py-16 text-center"
     >
       <div
-        className="p-5 rounded-2xl"
-        style={{ background: 'rgba(124,58,237,0.08)', border: '1px solid rgba(124,58,237,0.15)' }}
+        className="p-5 rounded-2xl bg-violet-500/10 border border-violet-400/25 shadow-[0_0_28px_rgba(124,58,237,0.2),inset_0_1px_0_rgba(255,255,255,0.08)]"
       >
-        <Icon size={36} className="text-violet-700" />
+        <Icon size={36} className="text-violet-400" />
       </div>
       <div>
         <p className="text-slate-300 font-semibold text-sm">{title}</p>

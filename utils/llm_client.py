@@ -57,6 +57,7 @@ SIMULATION_RESPONSES = {
 class UnifiedLLMClient:
     def __init__(self, model_name: str = "gpt-4o"):
         self.model_name = model_name
+        self.used_simulation = False
         # Bug #13 fix: evaluate simulation mode per-instance, not at import time,
         # so runtime changes to the env var are respected.
         self._simulation_mode = os.environ.get("CRITICAI_SIMULATION", "").lower() in ("1", "true", "yes")
@@ -108,8 +109,12 @@ class UnifiedLLMClient:
             messages.append({"role": "system", "content": system_prompt})
         messages.append({"role": "user", "content": prompt})
         try:
+            from utils.llm_provider import _MODEL_PROVIDER_MAP
+            provider = _MODEL_PROVIDER_MAP.get(self.model_name)
+            # Keep display and storage IDs unchanged; LiteLLM needs the provider prefix.
+            target = f"{provider}/{self.model_name}" if provider else self.model_name
             response = self._completion(
-                model=self.model_name,
+                model=target,
                 messages=messages,
                 temperature=temperature,
                 max_tokens=max_tokens
@@ -128,6 +133,7 @@ class UnifiedLLMClient:
             ) from exc
 
     def _simulate_response(self, prompt: str) -> str:
+        self.used_simulation = True
         prompt_lower = prompt.lower()
         for category, response in SIMULATION_RESPONSES.items():
             if category in prompt_lower:

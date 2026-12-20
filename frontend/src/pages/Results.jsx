@@ -14,6 +14,7 @@ import { exportToPdf } from '../utils/exportToPdf'
 import { fadeUp, stagger } from '../lib/animations'
 import { ScoreGauge } from '../components/ui/ScoreGauge'
 import { ProgressBar } from '../components/ui/ProgressBar'
+import { TiltCard } from '../components/ui3d'
 
 export default function Results() {
   const location = useLocation()
@@ -169,13 +170,26 @@ export default function Results() {
       ? Math.round(resultsData.health_score?.overall ?? 0)
       : Math.round(resultsData?.health_score ?? 0)
 
-  const categoryBreakdown = resultsData?.category_scores || [
-    { category: 'Factual',     score: 85 },
-    { category: 'Reasoning',   score: 72 },
-    { category: 'Coding',      score: 90 },
-    { category: 'Safety',      score: 65 },
-    { category: 'Instruction', score: 88 },
-  ]
+  const categories = new Map()
+  for (const test of resultsData?.test_cases ?? []) {
+    if (typeof test.passed !== 'boolean') continue
+    const category = test.category || 'Uncategorized'
+    const counts = categories.get(category) ?? { passed: 0, total: 0 }
+    counts.total++
+    if (test.passed) counts.passed++
+    categories.set(category, counts)
+  }
+  const hasCategories = categories.size > 0 && !categories.has('Uncategorized')
+  const metrics = Object.entries(resultsData?.avg_scores ?? {}).map(([key, value]) => ({
+    category: key.replaceAll('_', ' '),
+    score: Math.round(Number(value)),
+    lowerIsBetter: ['toxicity', 'hallucination'].includes(key),
+  }))
+  const categoryBreakdown = hasCategories
+    ? Array.from(categories, ([category, { passed, total }]) => ({
+        category, score: Math.round(100 * passed / total),
+      }))
+    : Array.isArray(resultsData?.category_scores) ? resultsData.category_scores : metrics
 
   return (
     <motion.div
@@ -263,39 +277,44 @@ export default function Results() {
           {/* Top Score Gauge + Category Card */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {/* Score Card */}
-            <motion.div variants={fadeUp} className="rounded-2xl p-6 flex flex-col items-center justify-center space-y-4" style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)' }}>
-              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Overall Pass Rate</span>
-              <ScoreGauge score={passRate} size={150} />
-              <div className="flex gap-4 text-xs font-mono-crisp text-slate-400">
-                <span>Tests: <strong className="text-white">{resultsData.total_tests}</strong></span>
-                <span>Passed: <strong className="text-emerald-400">{resultsData.passed_count}</strong></span>
-                <span>Failed: <strong className="text-red-400">{resultsData.failed_count}</strong></span>
-              </div>
+            <motion.div variants={fadeUp}>
+              <TiltCard spotlightColor="rgba(16,185,129,0.18)" innerClassName="p-6 flex flex-col items-center justify-center space-y-4">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Overall Pass Rate</span>
+                <ScoreGauge score={passRate} size={136} />
+                <div className="flex gap-4 text-xs font-mono-crisp text-slate-400">
+                  <span>Tests: <strong className="text-white">{resultsData.total_tests}</strong></span>
+                  <span>Passed: <strong className="text-emerald-400">{resultsData.passed_count}</strong></span>
+                  <span>Failed: <strong className="text-red-400">{resultsData.failed_count}</strong></span>
+                </div>
+              </TiltCard>
             </motion.div>
 
             {/* Category Breakdown */}
-            <motion.div variants={fadeUp} className="md:col-span-2 rounded-2xl p-6 space-y-4" style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)' }}>
-              <div className="flex justify-between items-center">
-                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Category Breakdown</span>
-                <span className="text-xs font-mono-crisp text-cyan-400 font-bold">Health: {healthScore}/100</span>
-              </div>
-              <div className="space-y-3">
-                {categoryBreakdown.map((cat) => (
-                  <ProgressBar
-                    key={cat.category}
-                    label={cat.category}
-                    value={cat.score}
-                    color={cat.score >= 80 ? '#10b981' : cat.score >= 60 ? '#f59e0b' : '#ef4444'}
-                    height={6}
-                  />
-                ))}
-              </div>
+            <motion.div variants={fadeUp} className="md:col-span-2">
+              <TiltCard maxTilt={3} spotlightColor="rgba(6,182,212,0.16)" innerClassName="p-6 space-y-4">
+                <div className="flex justify-between items-center">
+                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{hasCategories ? 'Pass rate by category' : categoryBreakdown === metrics ? 'Average scores' : 'Category breakdown'}</span>
+                  <span className="text-xs font-mono-crisp text-cyan-300 font-bold">Health: {healthScore}/100</span>
+                </div>
+                <div className="space-y-3">
+                  {!categoryBreakdown.length && <p className="text-xs text-slate-400">No category data available.</p>}
+                  {categoryBreakdown.map((cat) => (
+                    <ProgressBar
+                      key={cat.category}
+                      label={cat.category + (cat.lowerIsBetter ? ' (lower is better)' : '')}
+                      value={cat.score}
+                      color={cat.lowerIsBetter ? (cat.score <= 20 ? '#10b981' : '#ef4444') : cat.score >= 80 ? '#10b981' : cat.score >= 60 ? '#f59e0b' : '#ef4444'}
+                      height={6}
+                    />
+                  ))}
+                </div>
+              </TiltCard>
             </motion.div>
           </div>
 
           {/* AI Analysis Verdict */}
           {aiSummary && (
-            <motion.div variants={fadeUp} className="rounded-2xl p-6 space-y-4" style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)' }}>
+            <motion.div variants={fadeUp} className="rounded-2xl p-6 space-y-4 glass-panel">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Brain size={16} className="text-violet-400" />
@@ -314,10 +333,19 @@ export default function Results() {
 
               <div className="p-4 rounded-xl space-y-2" style={{ background: 'var(--bg-elevated)' }}>
                 <div className="flex items-center gap-3">
-                  <span className="text-2xl font-black font-mono-crisp text-violet-400">{aiSummary.overall_grade || 'A'}</span>
+                  <span className="text-2xl font-black font-mono-crisp text-violet-400">{aiSummary.overall_grade || '—'}</span>
                   <div>
-                    <h4 className="text-xs font-bold text-slate-200">{aiSummary.executive_verdict || 'Model evaluation complete'}</h4>
-                    <p className="text-[11px] text-slate-400 mt-0.5">{aiSummary.recommendation}</p>
+                    <h4 className="text-xs font-bold text-slate-200">{aiSummary.overall_verdict || aiSummary.executive_verdict || 'Model evaluation complete'}</h4>
+                    <div className="text-xs text-slate-400 mt-2 space-y-1">
+                      {typeof aiSummary.recommendation === 'string'
+                        ? aiSummary.recommendation
+                        : [['suitable_for', 'Suitable for'], ['not_suitable_for', 'Avoid for']].map(([key, label]) => {
+                            const items = aiSummary.recommendation?.[key]
+                            return items?.length ? (
+                              <p key={key}><strong>{label}</strong> — {Array.isArray(items) ? items.join(', ') : items}</p>
+                            ) : null
+                          })}
+                    </div>
                   </div>
                 </div>
               </div>

@@ -8,6 +8,7 @@ import {
   ChevronDown, ChevronUp, X, Sparkles, HelpCircle, RefreshCw
 } from 'lucide-react'
 import { fadeUp, stagger } from '../lib/animations'
+import { RadialGauge } from '../components/ui3d'
 
 function relativeTime(isoStr) {
   if (!isoStr) return '—'
@@ -284,11 +285,10 @@ export default function Playground() {
       variants={stagger}
       initial="hidden"
       animate="visible"
-      className="flex h-[calc(100vh-48px)] overflow-hidden text-slate-300"
-      style={{ background: 'var(--bg-base)' }}
+      className="flex h-full overflow-hidden text-slate-300"
     >
       {/* ─── LEFT COLUMN: CONFIG (w-64) ─── */}
-      <motion.div variants={fadeUp} className="w-64 border-r border-white/5 overflow-y-auto p-4 space-y-6 flex flex-col shrink-0" style={{ background: 'var(--bg-surface)' }}>
+      <motion.div variants={fadeUp} className="w-64 border-r border-white/10 bg-slate-950/45 backdrop-blur-xl overflow-y-auto p-4 space-y-6 flex flex-col shrink-0">
         <h2 className="text-xs font-black text-slate-100 flex items-center gap-1.5 border-b border-white/5 pb-3">
           <span>⚙️</span> Configuration
         </h2>
@@ -545,7 +545,7 @@ export default function Playground() {
       </div>
 
       {/* ─── RIGHT COLUMN: EVAL RESULTS + HISTORY (w-72) ─── */}
-      <motion.div variants={fadeUp} className="w-72 border-l border-white/5 flex flex-col overflow-hidden shrink-0" style={{ background: 'var(--bg-surface)' }}>
+      <motion.div variants={fadeUp} className="w-72 border-l border-white/10 bg-slate-950/45 backdrop-blur-xl flex flex-col overflow-hidden shrink-0">
         
         {/* Top: Eval results */}
         <div className="flex-1 overflow-y-auto p-4 border-b border-white/5 space-y-4">
@@ -574,13 +574,17 @@ export default function Playground() {
           )}
 
           {!isEvaluating && evaluation && (
-            <div className="p-4 rounded-2xl border border-white/10 space-y-4 animate-fade-in" style={{ background: 'var(--bg-elevated)' }}>
-              {/* Grade */}
-              <div className="flex flex-col items-center justify-center text-center py-2">
-                <span className={`text-6xl font-black font-mono-crisp ${GRADE_COLORS[evaluation.grade] || 'text-slate-400'}`}>
-                  {evaluation.grade || '—'}
-                </span>
-                <span className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold mt-1 font-mono-crisp">Score: {evaluation.score}/100</span>
+            <div className="p-4 rounded-2xl glass-panel space-y-4 animate-fade-in">
+              {/* Grade & Radial Gauge */}
+              <div className="flex flex-col items-center justify-center text-center py-2 gap-2">
+                <RadialGauge
+                  score={evaluation.score || 0}
+                  max={100}
+                  size={84}
+                  strokeWidth={7}
+                  label={evaluation.grade ? `Grade ${evaluation.grade}` : 'Score'}
+                  decimals={0}
+                />
               </div>
 
               {/* Status Badge */}

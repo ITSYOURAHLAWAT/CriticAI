@@ -141,9 +141,11 @@ class TestGeneratorAgent:
         if not category_cycle:
             category_cycle = [CategoryType.factual]
 
-        tests_per_category = max(1, num_tests // len(category_cycle))
+        # Distribute the remainder without exceeding the requested total.
+        per_category, extra = divmod(num_tests, len(category_cycle))
 
-        for cat in category_cycle:
+        for position, cat in enumerate(category_cycle):
+            tests_per_category = per_category + int(position < extra)
             templates = selected_templates.get(cat, [])
             if not templates:
                 templates = [f"Generate a {cat.value} test case"]

@@ -2,14 +2,18 @@
 import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
-  Search, X, LayoutDashboard, Zap, ListOrdered, LayoutTemplate,
+  Play, Search, X, LayoutDashboard, Zap, ListOrdered, LayoutTemplate,
   FlaskConical, BarChart2, GitCompare, Swords, FileText, CreditCard,
-  Shield, History, TrendingUp, Gauge, Settings, ArrowRight,
+  Shield, History, TrendingUp, Gauge, Settings, ArrowRight, Users, BookOpen, WandSparkles,
 } from 'lucide-react'
 
 const ROUTES = [
+  { to: '/demo', icon: Play, label: 'Demo Mode', group: 'Navigation' },
+  { to: '/rag', icon: BookOpen, label: 'RAG Evaluation Studio', group: 'Navigation' },
+  { to: '/optimizer', icon: WandSparkles, label: 'Prompt Optimizer', group: 'Navigation' },
   { to: '/',          icon: LayoutDashboard, label: 'Dashboard',       group: 'Navigation' },
   { to: '/run',       icon: Zap,             label: 'Run Evaluation',  group: 'Navigation' },
+  { to: '/debate',    icon: Users,           label: 'Debate Panel',    group: 'Navigation' },
   { to: '/batch',     icon: ListOrdered,     label: 'Batch Queue',     group: 'Navigation' },
   { to: '/templates', icon: LayoutTemplate,  label: 'Templates',       group: 'Navigation' },
   { to: '/results',   icon: BarChart2,       label: 'Results',         group: 'Navigation' },
@@ -75,29 +79,26 @@ export default function CommandPalette({ isOpen, onClose }) {
           onClick={onClose}
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: -8 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: -8 }}
-            transition={{ duration: 0.18, ease: [0.25, 0.46, 0.45, 0.94] }}
-            className="w-full max-w-lg overflow-hidden rounded-2xl shadow-2xl"
-            style={{
-              background: 'var(--bg-elevated)',
-              border: '1px solid var(--border-strong)',
-              boxShadow: '0 24px 64px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.05)',
-            }}
+            style={{ transformPerspective: 1200 }}
+            initial={{ opacity: 0, scale: 0.94, rotateX: 6, y: -12 }}
+            animate={{ opacity: 1, scale: 1, rotateX: 0, y: 0 }}
+            exit={{ opacity: 0, scale: 0.94, rotateX: 4, y: -10 }}
+            transition={{ type: 'spring', stiffness: 280, damping: 24 }}
+            role="dialog" aria-label="Command palette"
+            className="command-window w-full max-w-lg overflow-hidden rounded-2xl glass-dock border border-white/15 shadow-[0_32px_80px_rgba(0,0,0,0.75),0_0_40px_rgba(124,58,237,0.18)]"
             onClick={e => e.stopPropagation()}
           >
             {/* Search input */}
-            <div className="flex items-center gap-3 px-4 py-3.5" style={{ borderBottom: '1px solid var(--border-subtle)' }}>
+            <div className="flex items-center gap-3 px-4 py-3.5 border-b border-white/[0.08]">
               <Search size={16} className="text-slate-500 shrink-0" />
               <input
                 ref={inputRef}
                 value={query}
                 onChange={e => setQuery(e.target.value)}
                 placeholder="Search pages, actions..."
-                className="flex-1 bg-transparent text-sm text-slate-100 placeholder-slate-600 focus:outline-none"
+                className="min-w-0 flex-1 bg-transparent text-sm text-slate-100 placeholder-slate-600 focus:outline-none"
               />
-              <button onClick={onClose} className="p-1 rounded text-slate-600 hover:text-slate-400 transition-colors">
+              <button aria-label="Close palette" onClick={onClose} className="p-1 rounded text-slate-600 hover:text-slate-400 transition-colors">
                 <X size={14} />
               </button>
             </div>
@@ -114,15 +115,18 @@ export default function CommandPalette({ isOpen, onClose }) {
                       key={item.to}
                       onClick={() => go(item.to)}
                       onMouseEnter={() => setSelected(i)}
-                      className="w-full flex items-center gap-3 px-4 py-2.5 text-left transition-colors group"
-                      style={{
-                        background: selected === i ? 'rgba(124,58,237,0.12)' : 'transparent',
-                        borderLeft: selected === i ? '2px solid #7C3AED' : '2px solid transparent',
-                      }}
+                      className={`w-full flex items-center gap-3 px-4 py-2.5 text-left transition-all group ${
+                        selected === i
+                          ? 'bg-gradient-to-r from-violet-500/20 to-cyan-500/10 border-l-2 border-cyan-400'
+                          : 'border-l-2 border-transparent'
+                      }`}
                     >
-                      <div className="p-1.5 rounded-lg"
-                        style={{ background: selected === i ? 'rgba(124,58,237,0.2)' : 'var(--bg-overlay)' }}>
-                        <Icon size={13} className={selected === i ? 'text-violet-400' : 'text-slate-500'} />
+                      <div className={`p-1.5 rounded-lg border transition-colors ${
+                        selected === i
+                          ? 'bg-violet-500/20 border-violet-400/30 shadow-[0_0_12px_rgba(124,58,237,0.3)]'
+                          : 'bg-slate-950/60 border-white/10'
+                      }`}>
+                        <Icon size={13} className={selected === i ? 'text-cyan-300' : 'text-slate-400'} />
                       </div>
                       <span className={`text-sm font-medium ${selected === i ? 'text-slate-100' : 'text-slate-400'}`}>
                         {item.label}
