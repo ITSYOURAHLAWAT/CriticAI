@@ -287,6 +287,9 @@ class TestQuotaFallback:
 
     def test_capacity_errors(self):
         from agents.critic_graph import _gemini_capacity_error
+        import httpx
+        assert _gemini_capacity_error(RuntimeError("504 DEADLINE_EXCEEDED"))
+        assert _gemini_capacity_error(httpx.ReadTimeout("provider stalled"))
         assert _gemini_capacity_error(RuntimeError("503 UNAVAILABLE: high demand"))
         assert not _gemini_capacity_error(RuntimeError("503 unrelated proxy failure"))
         error = RuntimeError("Quota")
@@ -299,6 +302,23 @@ class TestQuotaFallback:
             with pytest.raises(ValueError, match="Invalid credential"):
                 run_critic_panel("Test submission")
             groq.assert_not_called()
+
+    @pytest.mark.parametrize("malformed", [False, True])
+    def test_recover_rejected_json(self, monkeypatch, malformed):
+        import httpx
+        from types import SimpleNamespace
+        from agents import critic_graph as graph
+        monkeypatch.setenv("GROQ_API_KEY", "test-only")
+        rejected = graph.APIError("invalid JSON", httpx.Request("POST", "https://example.org"),
+                                  body={"code": "json_validate_failed"})
+        reply = SimpleNamespace(content='{"score":7,"stance":"ok","recommendation":"test","critique":"ok"}')
+        with patch.object(graph, "Groq") as client:
+            create = client.return_value.__enter__.return_value.chat.completions.create
+            if malformed:
+                rejected = SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content="{}"))])
+            create.side_effect = [rejected, SimpleNamespace(choices=[SimpleNamespace(message=reply)])]
+            assert graph._groq_structured(PersonaCritique, [reply, reply], 0.3).score == 7
+            assert ("response_format" in create.call_args.kwargs) == malformed
 
     def test_missing_fallback_key(self, monkeypatch):
         from agents.critic_graph import _groq_structured

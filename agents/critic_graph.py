@@ -14,6 +14,8 @@ import re
 import logging
 import os
 import time
+
+import httpx
 from typing import Annotated, Any, Callable, Literal, Optional, TypedDict
 
 from groq import Groq, APIError, RateLimitError
@@ -226,6 +228,7 @@ def create_gemini_llm(
         model=resolved_model,
         google_api_key=resolved_key,
         temperature=temperature,
+        timeout=45,
         max_retries=1,
     )
 
@@ -274,12 +277,14 @@ def _invoke_structured(llm: Any, schema: type[BaseModel], messages: list[Any]) -
 def _gemini_capacity_error(exc: Exception) -> bool:
     """Handle Gemini SDK status codes and LangChain-wrapped quota failures."""
     while exc is not None:
+        if isinstance(exc, (TimeoutError, httpx.TimeoutException)):
+            return True
         code = getattr(exc, "code", None)
-        if getattr(exc, "status_code", None) == 429 or code == 429:
+        if getattr(exc, "status_code", None) in (429, 504) or code in (429, 504):
             return True
         if re.search(r"\b503\b.*(?:high demand|overloaded)", str(exc), re.I | re.S):
             return True
-        if re.search(r"RESOURCE_EXHAUSTED|quota (?:exceeded|exhausted)|\b429\b.{0,30}(?:too many requests|quota|rate limit)", str(exc), re.I):
+        if re.search(r"DEADLINE_EXCEEDED|RESOURCE_EXHAUSTED|quota (?:exceeded|exhausted)|\b429\b.{0,30}(?:too many requests|quota|rate limit)", str(exc), re.I):
             return True
         exc = exc.__cause__
     return False
@@ -297,7 +302,7 @@ def _groq_structured(schema: type[BaseModel], messages: list[Any], temperature: 
     )
     try:
         with Groq(api_key=key, timeout=75, max_retries=1) as client:
-            result = client.chat.completions.create(
+            options = dict(
                 model="openai/gpt-oss-20b",
                 temperature=temperature,
                 reasoning_effort="low",
@@ -305,11 +310,29 @@ def _groq_structured(schema: type[BaseModel], messages: list[Any], temperature: 
                 messages=[{"role": "system", "content": system},
                           {"role": "user", "content": messages[1].content}],
             )
-            return schema.model_validate_json(result.choices[0].message.content)
+            def generate():
+                result = client.chat.completions.create(**options)
+                content = (result.choices[0].message.content or "").strip()
+                return schema.model_validate_json(content.removeprefix("```json").removesuffix("```"))
+
+            try:
+                return generate()
+            except APIError as exc:
+                body = exc.body if isinstance(exc.body, dict) else {}
+                error = body.get("error", body)
+                if not isinstance(error, dict) or error.get("code") != "json_validate_failed":
+                    raise
+                options.pop("response_format")
+            except (ValueError, IndexError):
+                # Syntactically valid JSON can still fail the node schema.
+                options["messages"][0]["content"] += "\nCheck required fields, types and numeric bounds."
+            options["temperature"] = 0
+            return generate()
     except RateLimitError:
         raise RuntimeError("Gemini unavailable and Groq rate limited. Retry later.") from None
     except APIError as exc:
         status = getattr(exc, "status_code", None)
+        logger.warning("Groq debate request failed with status %s", status)
         reason = f"HTTP {status}" if status else "connection error"
         raise RuntimeError(f"Groq fallback failed ({reason}). Check Groq access and retry.") from None
     except (ValueError, IndexError, TypeError):

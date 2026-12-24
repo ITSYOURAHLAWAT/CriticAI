@@ -1,0 +1,43 @@
+.agent-arena {
+  position: relative;
+  isolation: isolate;
+  height: 380px;
+  overflow: hidden;
+  border: 1px solid #9182ff33;
+  border-radius: 16px;
+  background: radial-gradient(ellipse at 48% 65%, #33206755, transparent 74%), #070b1be6;
+}
+.agent-arena::before {
+  content: "";
+  position: absolute;
+  inset: -50%;
+  transform: perspective(540px) rotateX(56deg);
+  background-image: linear-gradient(#979fff14 1px, transparent 1px), linear-gradient(90deg,#979fff14 1px, transparent 1px);
+  background-size: 42px 42px;
+  mask-image: linear-gradient(transparent 12%, black 64%, transparent);
+}
+.arena-node {
+  position: absolute;
+  transform: translate(-50%, -30px);
+  padding: 61px 4px 4px;
+  width: 24%;
+  line-height: 1.35;
+  font-size: 13px;
+  border-radius: 14px;
+  color: #efefff;
+}
+.agent-arena button.arena-node[aria-pressed=true] {
+  background: transparent;
+  box-shadow: none;
+}
+.arena-node::before {
+  content: "";
+  position: absolute;
+  inset: 29px auto auto 50%;
+  box-shadow: 0 0 40px 14px var(--tone);
+  opacity: .35;
+  transition: opacity .2s;
+}
+.arena-node:is(:hover, :focus-visible, [aria-pressed=true]) strong { color: var(--tone); }
+.arena-node:is(:hover, [aria-pressed=true], [data-state=live])::before { opacity: .85; }
+.arena-node small { display: block; color: var(--tone); font-size: 11px; }
