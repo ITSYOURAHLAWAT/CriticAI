@@ -215,6 +215,8 @@ CriticAI/
 
 ## Deploy Your Own
 
+See the [deployment and rollback checklist](DEPLOYMENT.md) for environment variables, release order and free-tier data loss.
+
 Deploy a personal instance in minutes using the included [render.yaml](render.yaml) and [DEPLOYMENT.md](DEPLOYMENT.md):
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/ITSYOURAHLAWAT/CriticAI)

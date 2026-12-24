@@ -1,9 +1,9 @@
-import React, { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import useEvaluatedModels from '../hooks/useEvaluatedModels'
 import axios from 'axios'
 import toast from 'react-hot-toast'
 import { API_BASE } from '../config'
-import { FileText, Download, Copy, ExternalLink, RefreshCw } from 'lucide-react'
+import { FileText, Download, Copy, RefreshCw } from 'lucide-react'
 
 export default function Reports({ evalHistory }) {
   const modelsList = useEvaluatedModels(evalHistory)
@@ -11,52 +11,40 @@ export default function Reports({ evalHistory }) {
   useEffect(() => {
     if (!selectedModel && modelsList.length) setSelectedModel(modelsList[0])
   }, [modelsList, selectedModel])
-  const [reportHtml, setReportHtml] = useState('')
-  const [loading, setLoading] = useState(false)
-
-  // AI Summary States
+  const [report, setReport] = useState(null)
+  const [attempt, setAttempt] = useState(0)
   const [aiSummary, setAiSummary] = useState(null)
   const [loadingSummary, setLoadingSummary] = useState(false)
   const [showDetails, setShowDetails] = useState(false)
-
-  const fetchSummary = async (model) => {
-    if (!model) return
-    setLoadingSummary(true)
-    try {
-      const res = await axios.get(`${API_BASE}/summary/model/${encodeURIComponent(model)}`)
-      setAiSummary(res.data)
-    } catch {
-      setAiSummary(null)
-    } finally {
-      setLoadingSummary(false)
-    }
-  }
-
-  const fetchReport = async (model) => {
-    if (!model) return
-    setLoading(true)
-    try {
-      const res = await axios.get(`${API_BASE}/report/${encodeURIComponent(model)}`, { responseType: 'text' })
-      setReportHtml(res.data)
-    } catch {
-      setReportHtml(`
-        <div style="color: #ef4444; padding: 40px; text-align: center; font-family: sans-serif;">
-          <h2>No Report Found</h2>
-          <p>No generated HTML report available for model <strong>${model}</strong> yet.</p>
-          <p style="color: #94a3b8; font-size: 13px;">Run an evaluation first to generate an official report.</p>
-        </div>
-      `)
-    } finally {
-      setLoading(false)
-    }
-  }
+  const current = report?.model === selectedModel ? report : null
+  const loading = !!selectedModel && !current
 
   useEffect(() => {
-    if (selectedModel) {
-      setAiSummary(null)
-      fetchReport(selectedModel)
-      fetchSummary(selectedModel)
-    }
+    if (!selectedModel) return
+    const controller = new AbortController()
+    const { signal } = controller
+    setReport(null)
+    axios.get(`${API_BASE}/report/${encodeURIComponent(selectedModel)}`, { signal, responseType: 'text' })
+      .then(({ data }) => {
+        if (!signal.aborted) setReport({ model: selectedModel, html: data, missing: !data.trim() })
+      })
+      .catch(error => {
+        if (!signal.aborted) setReport({ model: selectedModel, missing: error.response?.status === 404 })
+      })
+    return () => controller.abort()
+  }, [selectedModel, attempt])
+
+  useEffect(() => {
+    if (!selectedModel) return
+    const controller = new AbortController()
+    const { signal } = controller
+    setAiSummary(null)
+    setLoadingSummary(true)
+    axios.get(`${API_BASE}/summary/model/${encodeURIComponent(selectedModel)}`, { signal })
+      .then(({ data }) => { if (!signal.aborted) setAiSummary(data) })
+      .catch(() => { if (!signal.aborted) setAiSummary(null) })
+      .finally(() => { if (!signal.aborted) setLoadingSummary(false) })
+    return () => controller.abort()
   }, [selectedModel])
 
   const handleCopyLink = () => {
@@ -71,7 +59,7 @@ export default function Reports({ evalHistory }) {
   return (
     <div className="p-6 max-w-7xl mx-auto h-full flex flex-col space-y-4 animate-fade-in">
       {/* Top Header */}
-      <div className="flex justify-between items-center shrink-0">
+      <div className="flex flex-wrap gap-3 justify-between items-center shrink-0">
         <div>
           <h1 className="text-2xl font-bold gradient-text">Evaluation Reports</h1>
           <p className="text-slate-400 text-sm">Official generated HTML reports with full security & health scores.</p>
@@ -79,12 +67,14 @@ export default function Reports({ evalHistory }) {
 
         <div className="flex items-center gap-3">
           <button
+            disabled={!current?.html?.trim()}
             onClick={handleCopyLink}
             className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-xs font-semibold text-slate-300 hover:text-white hover:border-violet-500 transition-all"
           >
             <Copy size={14} /> Copy Link
           </button>
           <button
+            disabled={!current?.html?.trim()}
             onClick={handleDownloadPdf}
             className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-violet-600/30 border border-violet-500 text-xs font-semibold text-violet-300 hover:bg-violet-600 hover:text-white transition-all"
           >
@@ -94,9 +84,9 @@ export default function Reports({ evalHistory }) {
       </div>
 
       {/* Main 2-column layout */}
-      <div className="flex-1 flex gap-6 min-h-0">
+      <div className="flex-1 flex flex-col lg:flex-row gap-4 min-h-0">
         {/* Left Model Sidebar */}
-        <div className="w-64 rounded-2xl glass p-4 shrink-0 flex flex-col space-y-2 overflow-y-auto">
+        <div className="max-h-32 lg:max-h-none lg:w-64 rounded-2xl glass p-4 shrink-0 flex flex-col space-y-2 overflow-y-auto">
           <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider px-2 mb-1">Evaluated Models</span>
           {modelsList.length === 0 ? (
             <div className="p-4 text-center text-xs text-slate-500">No evaluations run yet</div>
@@ -122,13 +112,14 @@ export default function Reports({ evalHistory }) {
         </div>
 
         {/* Right Preview Card */}
-        <div className="flex-1 rounded-2xl glass overflow-hidden flex flex-col min-h-0 border border-white/10">
+        <div className="flex-1 rounded-2xl glass overflow-hidden flex flex-col min-h-96 lg:min-h-0 min-w-0 border border-white/10">
           <div className="px-5 py-3 border-b border-white/10 bg-black/40 flex justify-between items-center">
             <span className="text-xs font-semibold text-slate-300">
               Report View: <span className="text-violet-400">{selectedModel}</span>
             </span>
             <button
-              onClick={() => fetchReport(selectedModel)}
+              disabled={!selectedModel || loading}
+              onClick={() => setAttempt(value => value + 1)}
               className="text-xs text-slate-400 hover:text-white flex items-center gap-1"
             >
               <RefreshCw size={12} className={loading ? 'animate-spin' : ''} /> Reload
@@ -142,7 +133,7 @@ export default function Reports({ evalHistory }) {
               <div className="h-3 bg-white/10 rounded w-48" />
             </div>
           ) : aiSummary ? (
-            <div className="bg-violet-950/20 border-b border-white/10">
+            <div className="max-h-[45%] overflow-y-auto bg-violet-950/20 border-b border-white/10">
               <div className="p-4 flex flex-col space-y-2">
                 <div className="flex justify-between items-center">
                   <div className="flex items-center gap-2">
@@ -209,10 +200,20 @@ export default function Reports({ evalHistory }) {
                 <div className="w-8 h-8 border-4 border-violet-500/20 border-t-violet-500 rounded-full animate-spin" />
                 <p className="text-xs">Loading report...</p>
               </div>
+            ) : !current?.html?.trim() ? (
+              <div role="status" className="p-6 text-center space-y-3">
+                <FileText className="mx-auto text-violet-300" aria-hidden="true" />
+                <h2 className="font-semibold">{current?.missing ? 'Report not available' : 'Could not load report'}</h2>
+                <p className="text-sm text-slate-300 break-words">
+                  {current?.missing
+                    ? <>No HTML report is saved for <strong>{selectedModel}</strong>. Run a new evaluation to generate one.</>
+                    : 'Check your connection and select Reload to try again.'}
+                </p>
+              </div>
             ) : (
               <iframe
                 title="Report Frame"
-                srcDoc={reportHtml}
+                srcDoc={current?.html}
                 className="w-full h-full border-none"
               />
             )}

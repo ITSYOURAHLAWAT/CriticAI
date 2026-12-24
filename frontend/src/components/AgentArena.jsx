@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Line } from '@react-three/drei'
 import { CubicBezierCurve3, Vector3 } from 'three'
@@ -83,9 +83,27 @@ function Network({ nodes, selected, onFailure }) {
 }
 
 export default function AgentArena({ nodes, selected, toggle, labels, onFailure }) {
-  return <div className="agent-arena">
+  const container = useRef(null)
+  const [visible, setVisible] = useState(false)
+  useEffect(() => {
+    let inView = false
+    const update = () => setVisible(inView && !document.hidden)
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting
+      update()
+    })
+    observer.observe(container.current)
+    document.addEventListener('visibilitychange', update)
+    return () => {
+      observer.disconnect()
+      document.removeEventListener('visibilitychange', update)
+    }
+  }, [])
+
+  const mode = nodes.some(n => n.state === 'live') ? 'always' : 'demand'
+  return <div ref={container} className="agent-arena">
     <Canvas orthographic camera={{ position: [0, 0, 500], zoom: 1 }} dpr={[1, 1.5]}
-      frameloop={nodes.some(n => n.state === 'live') ? 'always' : 'demand'}>
+      frameloop={visible ? mode : 'never'}>
       <Network nodes={nodes} selected={selected} onFailure={onFailure}/>
     </Canvas>
     {nodes.map((node, i) => <button key={node.name} type="button" className="arena-node"
