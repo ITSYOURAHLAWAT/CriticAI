@@ -372,14 +372,6 @@ aside.glass-dock nav a[aria-current] svg { color: #6de9ff; }
   .command-trigger { width: auto; }
 }
 @media (max-width: 800px) {
-  aside.glass-dock { width: 60px !important; }
-  aside.glass-dock > div { padding: 8px 4px; justify-content: center; }
-  aside.glass-dock > div:first-child > div:last-child,
-  aside.glass-dock nav :is(p,span.z-10),
-  aside.glass-dock > div:last-child :is(.min-w-0,.text-center) { display:none; }
-  aside.glass-dock > div:last-child > div:first-child { flex-direction: column; padding: 6px 0; }
-  aside.glass-dock nav a { justify-content: center; min-height: 38px; }
-  aside.glass-dock nav svg { width: 17px; height: 17px; }
   .command-trigger span, header.glass-dock:has(.command-trigger) nav > :not(:last-child) { display:none; }
   .workspace .p-6, .workspace .p-7 { padding: 1rem; }
   .leader { background-size: 40% 100%,cover,cover; }

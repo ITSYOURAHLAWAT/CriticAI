@@ -1,9 +1,8 @@
-import React, { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { NavLink } from 'react-router-dom'
-import { motion } from 'framer-motion'
 import {
   LayoutDashboard, Zap, BarChart2, GitCompare, FileText, Shield,
-  Settings, Layers, History, FlaskConical, CreditCard, Swords,
+  X, Settings, Layers, History, FlaskConical, CreditCard, Swords,
   LayoutTemplate, Gauge, TrendingUp, ListOrdered, Users, BookOpen, WandSparkles,
 } from 'lucide-react'
 import axios from 'axios'
@@ -14,10 +13,10 @@ const NAV_GROUPS = [
     label: 'EVALUATE',
     items: [
       { to: '/run',       icon: Zap,           label: 'Run Evaluation' },
-      { to: '/debate',    icon: Users,         label: 'Debate Panel',  badge: 'New' },
+      { to: '/debate',    icon: Users,         label: 'Debate Panel' },
       { to: '/rag', icon: BookOpen, label: 'RAG Evaluation' },
       { to: '/optimizer', icon: WandSparkles, label: 'Prompt Optimizer' },
-      { to: '/batch',     icon: ListOrdered,   label: 'Batch Queue',   badge: 'New' },
+      { to: '/batch',     icon: ListOrdered,   label: 'Batch Queue' },
       { to: '/templates', icon: LayoutTemplate, label: 'Templates' },
       { to: '/playground',icon: FlaskConical,  label: 'Playground' },
     ],
@@ -27,13 +26,8 @@ const NAV_GROUPS = [
     items: [
       { to: '/results',   icon: BarChart2,  label: 'Results' },
       { to: '/compare',   icon: GitCompare, label: 'Compare' },
-      { to: '/ab-test',   icon: Swords,     label: 'A/B Testing', badge: 'New' },
+      { to: '/ab-test',   icon: Swords,     label: 'A/B Testing' },
       { to: '/regression',icon: TrendingUp, label: 'Regression', alertKey: 'regression' },
-    ],
-  },
-  {
-    label: 'EXPLORE',
-    items: [
       { to: '/reports',    icon: FileText,  label: 'Reports' },
       { to: '/redteam',    icon: Shield,    label: 'Red-Team', red: true },
       { to: '/model-card', icon: CreditCard,label: 'Model Card' },
@@ -42,7 +36,6 @@ const NAV_GROUPS = [
   {
     label: 'MANAGE',
     items: [
-      { to: '/',        icon: LayoutDashboard, label: 'Dashboard', end: true },
       { to: '/history', icon: History,         label: 'History' },
       { to: '/usage',   icon: Gauge,           label: 'Usage & Costs', alertKey: 'usage' },
       { to: '/settings',icon: Settings,        label: 'Settings' },
@@ -51,6 +44,14 @@ const NAV_GROUPS = [
 ]
 
 export default function Sidebar({ apiStatus = 'waking', lastApiError = null, onRetryApi }) {
+  const drawer = useRef(null)
+  const [mobile, setMobile] = useState(() => matchMedia('(max-width: 800px)').matches)
+  useEffect(() => {
+    const media = matchMedia('(max-width: 800px)')
+    const update = () => setMobile(media.matches)
+    media.addEventListener('change', update)
+    return () => media.removeEventListener('change', update)
+  }, [])
   const [alerts, setAlerts] = useState({ usage: false, regression: false })
 
   useEffect(() => {
@@ -73,10 +74,10 @@ export default function Sidebar({ apiStatus = 'waking', lastApiError = null, onR
     return () => clearInterval(id)
   }, [])
 
-  return (
+  const content = (
     <aside aria-label="Workspace navigation"
       className="flex flex-col h-full shrink-0 z-40 rounded-2xl glass-dock surface-3d"
-      style={{ width: 224 }}
+      style={{ width: mobile ? '100%' : 232 }}
     >
       {/* Logo */}
       <div
@@ -94,21 +95,26 @@ export default function Sidebar({ apiStatus = 'waking', lastApiError = null, onR
         </div>
         <div>
           <div className="font-extrabold text-lg tracking-tight leading-tight">Critic<span className="text-cyan-300">AI</span></div>
-          <div className="text-[10px] text-slate-600">LLM Evaluator</div>
+          <div className="text-xs text-slate-400">Evaluation workspace</div>
         </div>
+        {mobile && <button className="ml-auto p-2" aria-label="Close navigation" onClick={() => drawer.current.close()}><X size={18}/></button>}
       </div>
 
       {/* Nav groups */}
       <nav className="flex-1 overflow-y-auto py-3 px-2 space-y-4">
+        <NavLink to="/" end onClick={() => drawer.current?.close()} className="flex items-center gap-2.5 px-2.5 rounded-xl">
+          <LayoutDashboard size={16}/> Dashboard
+        </NavLink>
         {NAV_GROUPS.map(group => (
           <div key={group.label}>
             <p className="px-2 mb-1 text-[9px] font-bold tracking-widest text-slate-700 uppercase">
               {group.label}
             </p>
             <div className="space-y-0.5">
-              {group.items.map(({ to, icon: Icon, label, red, badge, alertKey, end }) => (
+              {group.items.map(({ to, icon: Icon, label, red, alertKey, end }) => (
                 <NavLink
                   key={to}
+                  onClick={() => drawer.current?.close()}
                   to={to}
                   end={end}
                   title={label} aria-label={label}
@@ -121,29 +127,8 @@ export default function Sidebar({ apiStatus = 'waking', lastApiError = null, onR
                 >
                   {({ isActive }) => (
                     <>
-                      {/* Active indicator */}
-                      {isActive && (
-                        <span
-                          className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-4 rounded-full"
-                          style={{
-                            background: red ? '#EF4444' : 'linear-gradient(180deg, #8B5CF6, #06B6D4)',
-                            boxShadow: red ? '0 0 10px #ef4444' : '0 0 10px #7C3AED',
-                          }}
-                        />
-                      )}
-                      {/* Active bg */}
-                      {isActive && (
-                        <span
-                          className="absolute inset-0 rounded-xl border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
-                          style={{
-                            background: red
-                              ? 'linear-gradient(90deg, rgba(239,68,68,0.16), rgba(239,68,68,0.04))'
-                              : 'linear-gradient(90deg, rgba(124,58,237,0.22), rgba(6,182,212,0.08))',
-                          }}
-                        />
-                      )}
                       <Icon
-                        size={14}
+                        size={16}
                         className={`relative z-10 shrink-0 ${
                           isActive
                             ? red ? 'text-red-400' : 'text-violet-400'
@@ -157,24 +142,6 @@ export default function Sidebar({ apiStatus = 'waking', lastApiError = null, onR
                           className="relative z-10 w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse shrink-0"
                           style={{ boxShadow: '0 0 6px #ef4444' }}
                         />
-                      )}
-                      {/* Badge */}
-                      {badge && !alerts[alertKey] && (
-                        <span
-                          className="relative z-10 text-[9px] font-bold px-1.5 py-0.5 rounded-full shrink-0"
-                          style={{ background: 'rgba(124,58,237,0.15)', border: '1px solid rgba(124,58,237,0.3)', color: '#a78bfa' }}
-                        >
-                          {badge}
-                        </span>
-                      )}
-                      {/* Red-Team special badge */}
-                      {red && (
-                        <span
-                          className="relative z-10 text-[9px] font-bold px-1.5 py-0.5 rounded-full shrink-0"
-                          style={{ background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.3)', color: '#f87171' }}
-                        >
-                          Hot
-                        </span>
                       )}
                     </>
                   )}
@@ -250,4 +217,10 @@ export default function Sidebar({ apiStatus = 'waking', lastApiError = null, onR
       </div>
     </aside>
   )
+  return mobile ? (
+    <dialog ref={drawer} id="mobile-nav" aria-label="Workspace menu" className="mobile-nav"
+      onClick={event => { if (event.target === drawer.current) drawer.current.close() }}>
+      {content}
+    </dialog>
+  ) : content
 }
