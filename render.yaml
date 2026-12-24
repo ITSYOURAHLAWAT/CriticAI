@@ -4,7 +4,7 @@
     runtime: python
     rootDir: .
     buildCommand: pip install -r requirements.txt
-    startCommand: uvicorn api.main:app --host 0.0.0.0 --port $PORT
+    startCommand: uvicorn api.main:app --host 0.0.0.0 --port $PORT --no-proxy-headers
     envVars:
       - key: GROQ_API_KEY
         sync: false

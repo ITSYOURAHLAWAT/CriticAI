@@ -1,3 +1,4 @@
+import { adminApi, adminError } from '../adminApi'
 import React, { useState, useEffect, useRef, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import axios from 'axios'
@@ -277,14 +278,14 @@ export default function BatchQueue() {
   const handleCancelBatch = async () => {
     if (!sessionId) return
     try {
-      await axios.post(`${API_BASE}/batch/${sessionId}/cancel`)
+      await adminApi.post(`/batch/${sessionId}/cancel`)
       if (abortRef.current) abortRef.current.abort()
       toast.error('Batch evaluation cancelled by user.')
       setRunningJobs(prev => prev.map(j => (j.status === 'queued' ? { ...j, status: 'skipped' } : j)))
       setPhase('complete')
       fetchHistory()
     } catch (e) {
-      console.error('Error cancelling batch:', e)
+      toast.error(adminError(e, 'Could not cancel the batch.'))
     }
   }
 

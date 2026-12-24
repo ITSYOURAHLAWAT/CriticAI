@@ -1,3 +1,4 @@
+import { adminApi, adminError } from '../adminApi'
 ﻿import React, { useState, useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
@@ -118,10 +119,10 @@ export default function History() {
     if (!window.confirm('Delete this evaluation? This cannot be undone.')) return
     setDeleting(id)
     try {
-      await axios.delete(`${API_BASE}/evaluations/${id}`)
+      await adminApi.delete(`/evaluations/${id}`)
       setEvaluations(prev => prev.filter(ev => ev.id !== id))
-    } catch {
-      alert('Failed to delete evaluation.')
+    } catch (err) {
+      alert(adminError(err, 'Failed to delete evaluation.'))
     } finally {
       setDeleting(null)
     }

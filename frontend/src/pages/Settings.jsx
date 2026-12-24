@@ -1,3 +1,4 @@
+import { adminApi, adminError, hasAdminToken, setAdminToken } from '../adminApi'
 import React, { useState, useEffect } from 'react'
 import toast from 'react-hot-toast'
 import axios from 'axios'
@@ -73,14 +74,14 @@ function AlertsCard() {
       localStorage.setItem('criticai_slack_url', slackUrl)
       localStorage.setItem('criticai_discord_url', discordUrl)
       localStorage.setItem('criticai_alert_threshold', threshold)
-      await axios.post(`${API_BASE}/alerts/save`, {
+      await adminApi.post(`/alerts/save`, {
         slack_url: slackUrl,
         discord_url: discordUrl,
         threshold,
       }, { timeout: 5000 })
       toast.success('Alert configuration saved!')
-    } catch {
-      toast.error('Failed to save to backend — saved to browser only')
+    } catch (err) {
+      toast.error(adminError(err, 'Failed to save to backend — saved to browser only'))
     } finally {
       setSaving(false)
     }
@@ -94,7 +95,7 @@ function AlertsCard() {
     setTesting(true)
     setTestResult(null)
     try {
-      const { data } = await axios.post(`${API_BASE}/alerts/test`, {
+      const { data } = await adminApi.post(`/alerts/test`, {
         slack_url: slackUrl,
         discord_url: discordUrl,
         threshold,
@@ -102,8 +103,8 @@ function AlertsCard() {
       setTestResult(data.results)
       if (data.ok) toast.success('Test alert sent! Check your Slack/Discord.')
       else toast.error('Test alert failed — check URLs and try again')
-    } catch {
-      toast.error('Could not reach backend to send test alert')
+    } catch (err) {
+      toast.error(adminError(err, 'Could not reach backend to send test alert'))
     } finally {
       setTesting(false)
     }
@@ -264,11 +265,11 @@ function ApiKeyCard({ provider }) {
       const payload = provider.id === 'ollama'
         ? { provider: provider.id, api_key: '', base_url: value }
         : { provider: provider.id, api_key: value, base_url: '' }
-      await axios.post(`${API_BASE}/provider/save-key`, payload, { timeout: 5000 })
+      await adminApi.post(`/provider/save-key`, payload, { timeout: 5000 })
       toast.success(`✅ ${provider.name} key saved to browser + .env file!`)
     } catch (err) {
       // localStorage still saved — just warn about .env
-      toast.success(`${provider.name} key saved to browser (backend offline — .env not updated)`)
+      toast.error(adminError(err, 'Key saved in browser only. Server update failed.'))
     }
   }
 
@@ -284,8 +285,8 @@ function ApiKeyCard({ provider }) {
       const payload = provider.id === 'ollama'
         ? { api_key: '', base_url: value || 'http://localhost:11434' }
         : { api_key: value, base_url: '' }
-      const res = await axios.post(
-        `${API_BASE}/provider/test?provider=${provider.id}`,
+      const res = await adminApi.post(
+        `/provider/test?provider=${provider.id}`,
         payload,
         { timeout: 20000 }
       )
@@ -427,6 +428,39 @@ function ApiKeyCard({ provider }) {
 }
 
 // ─── Main Settings page ────────────────────────────────────────────────────────
+function AdminAccess() {
+  const [draft, setDraft] = useState('')
+  const [active, setActive] = useState(hasAdminToken)
+
+  function apply(value) {
+    setAdminToken(value)
+    setActive(hasAdminToken())
+    setDraft('')
+  }
+
+  return (
+    <form className="rounded-2xl p-6 glass space-y-3" onSubmit={event => {
+      event.preventDefault()
+      if (draft.trim()) apply(draft)
+    }}>
+      <label htmlFor="admin-token" className="text-sm font-semibold text-slate-200">Admin token</label>
+      <p className="text-sm text-slate-400">
+        Required for server settings, tests and shared data changes. Kept in memory until refresh.
+        {active && ' Token loaded. The server checks it on each action.'}
+      </p>
+      <div className="flex flex-wrap items-center gap-3">
+        <input id="admin-token" type="password" autoComplete="off" value={draft}
+          onChange={event => setDraft(event.target.value)} placeholder="Enter admin token"
+          className="min-w-0 flex-1 rounded-xl bg-slate-950/60 border border-white/10 px-4 py-2 text-sm" />
+        <button disabled={!draft.trim()} className="rounded-xl bg-violet-600 px-4 py-2 text-sm disabled:opacity-50">
+          {active ? 'Replace token' : 'Use token'}
+        </button>
+        {active && <button type="button" className="text-sm text-cyan-300" onClick={() => apply('')}>Clear</button>}
+      </div>
+    </form>
+  )
+}
+
 export default function Settings() {
   const [apiUrl, setApiUrl] = useState(API_BASE)
   const [defaultModel, setDefaultModel] = useState('llama-3.1-70b-versatile')
@@ -462,6 +496,8 @@ export default function Settings() {
         <h1 className="text-2xl font-bold gradient-text">System Settings</h1>
         <p className="text-slate-400 text-sm">Configure API keys, backend endpoints, and evaluation preferences.</p>
       </div>
+
+      <AdminAccess />
 
       {/* ── API Keys Card ───────────────────────────────────────────────────── */}
       <div className="rounded-2xl p-6 glass space-y-5">

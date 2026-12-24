@@ -152,6 +152,14 @@ Add at least one provider key to `.env`:
 | **Gemini** | [aistudio.google.com](https://aistudio.google.com) | Free tier (no card) |
 | **Ollama** | [ollama.com](https://ollama.com) | Free local runtime |
 
+### Admin access and request limits
+
+Set `ADMIN_TOKEN` to a long random secret in the backend environment or local backend `.env`, then restart the API. Never use a Vite variable for this secret. Enter it under **Settings → Admin token → Use token**. Refresh or clear it to remove it from memory. Use HTTPS in production and configure your proxy to forward the literal `ADMIN_TOKEN` header including the underscore.
+
+Provider and alert changes and tests, all deletes, rubric and custom template creation, regeneration and batch cancellation require this header. Missing server configuration disables these actions (503). Missing or incorrect credentials return 403. Evaluation, studio, chat, dataset upload, template usage tracking and batch creation/start remain public. Demo playback runs locally.
+
+Each backend process allows 12 model requests per client IP per rolling minute across routes, including streams and summary lookups. A 429 includes `Retry-After` in seconds. A batch counts as one request regardless of model calls. On Render (`RENDER=true`), use the public Cloudflare ingress only. The blueprint disables Uvicorn proxy rewriting. The limiter uses the edge-provided CF-Connecting-IP, ignores X-Forwarded-For and shares one fallback bucket for absent or invalid IPs. Direct access bypassing the edge must be restricted to trusted services. Elsewhere it uses the ASGI client address. Use a shared gateway limit for multiple workers. CORS allows the linked production app and local development origins listed in `api/main.py`. Replace the production origin for your own deployment.
+
 ### 3. Run Backend & Frontend
 
 ```bash

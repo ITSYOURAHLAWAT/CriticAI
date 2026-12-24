@@ -1,3 +1,4 @@
+import { adminApi, adminError } from '../adminApi'
 ﻿import React, { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import axios from 'axios'
@@ -233,22 +234,22 @@ export default function Playground() {
     e.stopPropagation()
     if (!window.confirm('Delete this history session?')) return
     try {
-      await axios.delete(`${API_BASE}/playground/history/${id}`)
+      await adminApi.delete(`/playground/history/${id}`)
       setHistory(prev => prev.filter(h => h.id !== id))
       toast.success('Session deleted')
-    } catch {
-      toast.error('Failed to delete history')
+    } catch (err) {
+      toast.error(adminError(err, 'Failed to delete history'))
     }
   }
 
   const handleClearAllHistory = async () => {
     if (!window.confirm('Are you sure you want to clear all history?')) return
     try {
-      await axios.delete(`${API_BASE}/playground/history`)
+      await adminApi.delete(`/playground/history`)
       setHistory([])
       toast.success('History cleared')
-    } catch {
-      toast.error('Failed to clear history')
+    } catch (err) {
+      toast.error(adminError(err, 'Failed to clear history'))
     }
   }
 

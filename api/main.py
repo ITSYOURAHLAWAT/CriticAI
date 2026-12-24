@@ -9,7 +9,8 @@ import uuid
 import time
 from datetime import datetime
 from typing import Any, AsyncGenerator, Literal, Optional, Union
-from fastapi import FastAPI, HTTPException, Query, UploadFile, File, Form
+from api.security import ModelLimiter, enforce_access
+from fastapi import Depends, FastAPI, HTTPException, Query, UploadFile, File, Form
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, HTMLResponse, StreamingResponse, Response
 from pydantic import BaseModel, Field
@@ -58,21 +59,22 @@ def _load_env():
 _load_env()
 
 app = FastAPI(
+    dependencies=[Depends(enforce_access)],
     title="CriticAI - LLM Evaluation & Red-Teaming System",
     version="1.0.0",
     description="Multi-agent LLM evaluation system with LangGraph orchestration",
 )
 
 
+app.state.model_limiter = ModelLimiter()
 app.include_router(studio_router(track_api_usage))
 
 # ── CORS ──────────────────────────────────────────────────────────────────────
-# Explicitly allow production Vercel domain, Vercel preview URLs, and localhost
+# Exact production and local development origins only.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "https://critic-ai-application.vercel.app",
-        "https://critic-ai-app.vercel.app",
         "http://localhost:5173",
         "http://localhost:3000",
         "http://localhost:8000",
@@ -80,11 +82,11 @@ app.add_middleware(
         "http://127.0.0.1:3000",
         "http://127.0.0.1:8000",
     ],
-    allow_origin_regex=r"^(https://.*\.vercel\.app|https?://(localhost|127\.0\.0\.1)(:\d+)?)$",
+
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
-    expose_headers=["*"],
+    expose_headers=["Retry-After"],
 )
 
 
@@ -969,6 +971,8 @@ async def save_provider_key(body: SaveKeyRequest):
 
     env_var   = env_map[body.provider]
     new_value = body.base_url if body.provider == "ollama" else body.api_key
+    if "\n" in new_value or "\r" in new_value:
+        raise HTTPException(400, "Provider value must be a single line")
     if not new_value:
         raise HTTPException(status_code=400, detail="api_key must not be empty")
 
@@ -1045,6 +1049,8 @@ async def save_alert_config(body: AlertWebhookRequest):
     if body.discord_url: updates["DISCORD_WEBHOOK_URL"]  = body.discord_url
     updates["ALERT_THRESHOLD"] = str(body.threshold)
 
+    if any("\n" in value or "\r" in value for value in updates.values()):
+        raise HTTPException(400, "Webhook values must be a single line")
     for key, value in updates.items():
         found = False
         for i, line in enumerate(lines):
