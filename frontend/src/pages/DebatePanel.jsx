@@ -1,4 +1,5 @@
 import React, { useState, useRef, useMemo, useEffect, useEffectEvent } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { DebateFlow } from '../components/AgentFlow'
 import { TiltCard, RadialGauge } from '../components/ui3d'
@@ -231,7 +232,8 @@ function buildMarkdownReport({
   return lines.join('\n')
 }
 
-export default function DebatePanel({ recording }) {
+export default function DebatePanel({ recording, onPlayDemo }) {
+  const navigate = useNavigate()
   const [boardMode, setBoardMode] = useState('startup')
   const [submission, setSubmission] = useState(recording?.inputs.submission || '')
   const [userFeedback, setUserFeedback] = useState(recording?.inputs.user_feedback || '')
@@ -783,7 +785,8 @@ export default function DebatePanel({ recording }) {
 
       <DebateFlow replay={!!recording} names={activeBoard.personas} statuses={personaStatuses} telemetry={telemetry}
         running={isRunning} checked={consensusChecked} disagreement={disagreementScore}
-        debated={crossDebateRan} scorecard={scorecard} outputs={personaOutputs} error={errorMsg} />
+        debated={crossDebateRan} scorecard={scorecard} outputs={personaOutputs} error={errorMsg}
+        onPlayDemo={onPlayDemo || (() => navigate('/demo/debate'))} />
 
       {/* 2. & 3. Live Agent Cards (3 Columns) with 3D Tilt + Animated Thinking Border */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">

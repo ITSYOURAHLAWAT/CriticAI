@@ -45,7 +45,7 @@ function Links({ from, to }) {
   </svg>
 }
 
-export default function AgentFlow({ columns, running, replay, title = 'Live workflow', arena = false }) {
+export default function AgentFlow({ columns, running, replay, title = 'Live workflow', arena = false, onPlayDemo }) {
   const { available, flat, setFlat, disable } = useArena(arena)
   const [selected, select] = useState('')
   const nodes = columns.flat()
@@ -77,28 +77,88 @@ export default function AgentFlow({ columns, running, replay, title = 'Live work
     </div>
     {available && !flat ? <ArenaBoundary onFailure={disable} fallback={graph}>
       <Suspense fallback={graph}>
-        <AgentArena nodes={nodes} selected={selected} toggle={toggle} labels={labels} onFailure={disable}/>
+        <AgentArena nodes={nodes} selected={selected} toggle={toggle} labels={labels} onFailure={disable} onPlayDemo={onPlayDemo}/>
       </Suspense>
     </ArenaBoundary> : graph}
     <p className="text-xs text-slate-400 break-words">{focus ? <><strong className="text-slate-200">{focus.name}{focus.provider && ' · ' + focus.provider} · </strong>{focus.detail}</> : 'Select a step to inspect its role and output.'}</p>
   </section>
 }
 
-export function DebateFlow({ replay, names, statuses, telemetry, running, checked, disagreement, debated, scorecard, outputs, error }) {
-  const node = (id, name, ready, detail, skip = false) => {
+export function DebateFlow({ replay, names, statuses, telemetry, running, checked, disagreement, debated, scorecard, outputs, error, onPlayDemo }) {
+  const needsDebate = disagreement > 50
+  const node = (id, name, ready, detail, skip = false, extra = {}) => {
     const record = telemetry.find(t => t.node_name === id)
     const state = record ? 'done' : skip ? 'skipped' : !ready ? 'idle' : running ? 'live' : error ? 'error' : 'idle'
-    return {name, state, alert: id === 'cross_debate' && needsDebate, time: record?.latency_ms, provider: record?.provider, detail: state === 'error' ? error : detail}
+    return {
+      id,
+      name,
+      state,
+      alert: id === 'cross_debate' && needsDebate,
+      time: record?.latency_ms,
+      provider: record?.provider,
+      detail: state === 'error' ? error : detail,
+      ...extra,
+    }
   }
-  const needsDebate = disagreement > 50
-  return <AgentFlow arena replay={replay} title="Agent Arena" running={running} columns={[
-    names.map((name, i) => node('persona_' + (i+1), name, statuses[i] !== 'idle',
-      outputs[name]?.stance || 'Independently reviews the submission and assigns a score.')),
-    [node('consensus_check', 'Consensus', statuses.every(s => s === 'completed'),
-      checked ? 'Disagreement measured at ' + disagreement + '/100.' : 'Compares the three critiques for disagreement.')],
-    [node('cross_debate', 'Cross-debate', checked && needsDebate,
+  return <AgentFlow arena replay={replay} title="Agent Arena" running={running} onPlayDemo={onPlayDemo} columns={[
+    names.map((name, i) => {
+      const out = outputs[name]
+      return node(
+        'persona_' + (i + 1),
+        name,
+        statuses[i] !== 'idle',
+        out?.stance || 'Independently reviews the submission and assigns a score.',
+        false,
+        {
+          role: `Reviewer ${i + 1}`,
+          score: out?.score ?? null,
+          revisedScore: out?.revised_score ?? null,
+          recommendation: out?.recommendation || null,
+          strengths: out?.strengths || [],
+          concerns: out?.concerns || [],
+          rebuttal: out?.rebuttal || null,
+        }
+      )
+    }),
+    [node(
+      'consensus_check',
+      'Consensus',
+      statuses.every(s => s === 'completed'),
+      checked ? 'Disagreement measured at ' + disagreement + '/100.' : 'Compares the three critiques for disagreement.',
+      false,
+      {
+        role: 'Consensus Check',
+        disagreement: checked ? disagreement : null,
+      }
+    )],
+    [node(
+      'cross_debate',
+      'Cross-debate',
+      checked && needsDebate,
       checked ? `Disagreement measured at ${disagreement}/100. ${needsDebate ? 'Agents challenge one another above 50.' : 'Cross-debate skipped at or below 50.'}` :
-        'Agents challenge one another when disagreement exceeds 50/100.', checked && !needsDebate)],
-    [node('judge', 'Judge', checked && (!needsDebate || debated), scorecard?.summary || 'Combines the evidence into a final verdict.')]
+        'Agents challenge one another when disagreement exceeds 50/100.',
+      checked && !needsDebate,
+      {
+        role: 'Cross-Debate Round',
+        disagreement: checked ? disagreement : null,
+        debated,
+      }
+    )],
+    [node(
+      'judge',
+      'Judge',
+      checked && (!needsDebate || debated),
+      scorecard?.summary || 'Combines the evidence into a final verdict.',
+      false,
+      {
+        role: 'Final Judge',
+        overallScore: scorecard?.overall_score ?? null,
+        verdict: scorecard?.verdict ?? null,
+        scores: scorecard?.scores ?? null,
+        keyStrengths: scorecard?.key_strengths || [],
+        criticalRisks: scorecard?.critical_risks || [],
+        actionItems: scorecard?.action_items || [],
+      }
+    )]
   ]} />
 }

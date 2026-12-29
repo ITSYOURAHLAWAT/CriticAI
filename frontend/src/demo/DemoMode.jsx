@@ -55,7 +55,7 @@ function Replay({ tour }) {
     </div>
     <main key={attempt} className="workspace overflow-y-auto min-h-0">
       <SceneTransition routeKey={id}>
-        {id === 'debate' ? <DebatePanel recording={recording}/> : <Studio rag={id === 'rag'} recording={recording}/>}
+        {id === 'debate' ? <DebatePanel recording={recording} onPlayDemo={replay}/> : <Studio rag={id === 'rag'} recording={recording}/>}
       </SceneTransition>
     </main>
   </>
