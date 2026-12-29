@@ -6,7 +6,6 @@ import {
   BarChart2,
   BookOpen,
   ChevronDown,
-  Command,
   CreditCard,
   FileText,
   FlaskConical,
@@ -189,6 +188,12 @@ export const MEGA_MENUS = [
   },
 ]
 
+function isApplePlatform() {
+  if (typeof navigator === 'undefined') return false
+  const platform = navigator.userAgentData?.platform || navigator.platform || navigator.userAgent || ''
+  return /mac|iphone|ipad|ipod/i.test(platform)
+}
+
 function StatusPill({ apiStatus, lastApiError, onRetryApi, compact = false }) {
   const meta =
     apiStatus === 'connected'
@@ -237,6 +242,7 @@ export default function Navbar({
   const navRef = useRef(null)
   const triggerRefs = useRef({})
   const closeTimerRef = useRef(null)
+  const openSourceRef = useRef(null)
   const mobileDialogRef = useRef(null)
 
   const [openMenu, setOpenMenu] = useState(null)
@@ -263,9 +269,15 @@ export default function Navbar({
     return () => clearInterval(id)
   }, [])
 
+  const closeMenu = () => {
+    clearTimeout(closeTimerRef.current)
+    openSourceRef.current = null
+    setOpenMenu(null)
+  }
+
   // Close menus cleanly on navigation
   useEffect(() => {
-    setOpenMenu(null)
+    closeMenu()
     if (mobileDialogRef.current?.open) mobileDialogRef.current.close()
     setMobileOpen(false)
   }, [location.pathname])
@@ -275,13 +287,13 @@ export default function Navbar({
     if (!openMenu) return
     const onPointerDown = (e) => {
       if (navRef.current && !navRef.current.contains(e.target)) {
-        setOpenMenu(null)
+        closeMenu()
       }
     }
     const onKeyDown = (e) => {
       if (e.key === 'Escape') {
         const prev = openMenu
-        setOpenMenu(null)
+        closeMenu()
         triggerRefs.current[prev]?.focus()
       }
     }
@@ -307,7 +319,7 @@ export default function Navbar({
     menu.items.some((item) => location.pathname === item.to)
 
   const openMobileDrawer = () => {
-    setOpenMenu(null)
+    closeMenu()
     setMobileOpen(true)
     mobileDialogRef.current?.showModal()
   }
@@ -322,8 +334,14 @@ export default function Navbar({
   }
 
   const scheduleClose = () => {
+    if (openSourceRef.current !== 'hover') return
     clearTimeout(closeTimerRef.current)
-    closeTimerRef.current = setTimeout(() => setOpenMenu(null), 150)
+    closeTimerRef.current = setTimeout(() => {
+      if (openSourceRef.current === 'hover') {
+        openSourceRef.current = null
+        setOpenMenu(null)
+      }
+    }, 150)
   }
 
   const handleTriggerKeyDown = (e, idx, menuId) => {
@@ -331,14 +349,21 @@ export default function Navbar({
       e.preventDefault()
       const next = MEGA_MENUS[(idx + 1) % MEGA_MENUS.length]
       triggerRefs.current[next.id]?.focus()
-      if (openMenu) setOpenMenu(next.id)
+      if (openMenu) {
+        openSourceRef.current = 'keyboard'
+        setOpenMenu(next.id)
+      }
     } else if (e.key === 'ArrowLeft') {
       e.preventDefault()
       const prev = MEGA_MENUS[(idx - 1 + MEGA_MENUS.length) % MEGA_MENUS.length]
       triggerRefs.current[prev.id]?.focus()
-      if (openMenu) setOpenMenu(prev.id)
+      if (openMenu) {
+        openSourceRef.current = 'keyboard'
+        setOpenMenu(prev.id)
+      }
     } else if (e.key === 'ArrowDown') {
       e.preventDefault()
+      openSourceRef.current = 'keyboard'
       setOpenMenu(menuId)
       requestAnimationFrame(() => {
         const firstLink = navRef.current?.querySelector('.mega-panel a')
@@ -361,14 +386,25 @@ export default function Navbar({
   }
 
   const totalAlerts = alerts.usage + alerts.regression
+  const shortcutLabel = isApplePlatform() ? '⌘K' : 'Ctrl K'
 
   return (
-    <header
-      ref={navRef}
-      className="site-navbar"
-      onMouseLeave={scheduleClose}
-      onMouseEnter={cancelClose}
-    >
+    <>
+      {activeMenuObj && (
+        <div
+          className="mega-backdrop"
+          aria-hidden="true"
+          onClick={closeMenu}
+          onMouseEnter={scheduleClose}
+        />
+      )}
+      <header
+        ref={navRef}
+        className="site-navbar"
+        data-menu-open={activeMenuObj ? 'true' : undefined}
+        onMouseLeave={scheduleClose}
+        onMouseEnter={cancelClose}
+      >
       <div className="site-navbar-inner">
         {/* Left: Brand + Dashboard shortcut */}
         <div className="flex items-center gap-4 min-w-0">
@@ -411,9 +447,23 @@ export default function Navbar({
                 className="nav-trigger-btn"
                 onMouseEnter={() => {
                   cancelClose()
-                  setOpenMenu(menu.id)
+                  if (!isOpen) {
+                    openSourceRef.current = 'hover'
+                    setOpenMenu(menu.id)
+                  }
                 }}
-                onClick={() => setOpenMenu(isOpen ? null : menu.id)}
+                onClick={(e) => {
+                  if (!isOpen) {
+                    openSourceRef.current = e.detail === 0 ? 'keyboard' : 'click'
+                    setOpenMenu(menu.id)
+                    return
+                  }
+                  if (openSourceRef.current === 'hover' && e.detail > 0) {
+                    openSourceRef.current = 'click'
+                    return
+                  }
+                  closeMenu()
+                }}
                 onKeyDown={(e) => handleTriggerKeyDown(e, idx, menu.id)}
               >
                 <span>{menu.label}</span>
@@ -437,15 +487,14 @@ export default function Navbar({
         <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
-            aria-label="Search or jump to a page"
+            aria-label={`Search or jump to a page (${shortcutLabel})`}
+            title={`Search (${shortcutLabel})`}
             onClick={onSearchOpen}
             className="nav-search-btn"
           >
             <Search size={13} className="text-slate-400" />
             <span className="nav-search-label">Jump to…</span>
-            <kbd className="nav-search-kbd">
-              <Command size={10} />K
-            </kbd>
+            <kbd className="nav-search-kbd">{shortcutLabel}</kbd>
           </button>
 
           <div className="nav-desktop-status">
@@ -495,7 +544,7 @@ export default function Navbar({
                 <p className="mega-eyebrow">{activeMenuObj.eyebrow}</p>
                 <p className="text-xs text-slate-400 mt-0.5">{activeMenuObj.summary}</p>
               </div>
-              <Link to="/dashboard" className="mega-head-link" onClick={() => setOpenMenu(null)}>
+              <Link to="/dashboard" className="mega-head-link" onClick={closeMenu}>
                 Open Dashboard <ArrowRight size={12} />
               </Link>
             </div>
@@ -508,7 +557,7 @@ export default function Navbar({
                   <NavLink
                     key={item.to}
                     to={item.to}
-                    onClick={() => setOpenMenu(null)}
+                    onClick={closeMenu}
                     className={({ isActive }) =>
                       `mega-item ${isActive ? 'is-active' : ''} ${item.red ? 'is-red' : ''}`
                     }
@@ -615,7 +664,7 @@ export default function Navbar({
                               <span className="mega-alert-badge">{alertCount}</span>
                             )}
                           </span>
-                          <span className="block text-[11px] text-slate-400 truncate">{item.desc}</span>
+                          <span className="mega-item-desc">{item.desc}</span>
                         </span>
                       </NavLink>
                     )
@@ -635,5 +684,6 @@ export default function Navbar({
         </div>
       </dialog>
     </header>
+    </>
   )
 }

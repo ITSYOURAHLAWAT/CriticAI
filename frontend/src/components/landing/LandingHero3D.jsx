@@ -94,9 +94,11 @@ function HeroCurve({ a, b, color }) {
   )
 }
 
-function HeroRig({ pointerRef }) {
-  const { camera } = useThree()
+function HeroRig({ pointerRef, containerRef, labelRefs }) {
+  const { camera, size } = useThree()
   const target = useMemo(() => new Vector3(0, 0.35, -0.5), [])
+  const worldVec = useRef(new Vector3())
+  const projVec = useRef(new Vector3())
 
   useFrame((_, delta) => {
     const px = pointerRef.current.x * 0.7
@@ -107,12 +109,31 @@ function HeroRig({ pointerRef }) {
     camera.position.x = MathUtils.lerp(camera.position.x, desiredX, alpha)
     camera.position.y = MathUtils.lerp(camera.position.y, desiredY, alpha)
     camera.lookAt(target)
+    camera.updateMatrixWorld()
+
+    const rect = containerRef.current?.getBoundingClientRect()
+    if (!rect || size.width <= 0 || size.height <= 0) return
+
+    HERO_NODES.forEach((node, idx) => {
+      const el = labelRefs.current[idx]
+      if (!el) return
+      worldVec.current.set(node.pos[0], node.pos[1] - 0.56, node.pos[2])
+      projVec.current.copy(worldVec.current).project(camera)
+      if (projVec.current.z > 1) {
+        el.style.opacity = '0'
+        return
+      }
+      const x = MathUtils.clamp((projVec.current.x * 0.5 + 0.5) * size.width, 54, size.width - 54)
+      const y = MathUtils.clamp((-projVec.current.y * 0.5 + 0.5) * size.height, 24, size.height - 46)
+      el.style.opacity = '1'
+      el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%)`
+    })
   })
 
   return null
 }
 
-function HeroStage({ pointerRef, onFailure }) {
+function HeroStage({ pointerRef, containerRef, labelRefs, onFailure }) {
   const canvas = useThree((s) => s.gl.domElement)
   const meshRefs = useRef([])
 
@@ -197,7 +218,7 @@ function HeroStage({ pointerRef, onFailure }) {
         </group>
       ))}
 
-      <HeroRig pointerRef={pointerRef} />
+      <HeroRig pointerRef={pointerRef} containerRef={containerRef} labelRefs={labelRefs} />
     </>
   )
 }
@@ -205,6 +226,7 @@ function HeroStage({ pointerRef, onFailure }) {
 export default function LandingHero3D({ onFailure }) {
   const containerRef = useRef(null)
   const pointerRef = useRef({ x: 0, y: 0 })
+  const labelRefs = useRef([])
   const [visible, setVisible] = useState(false)
 
   useEffect(() => {
@@ -246,8 +268,27 @@ export default function LandingHero3D({ onFailure }) {
         frameloop={visible ? 'always' : 'never'}
         gl={{ antialias: true, powerPreference: 'high-performance' }}
       >
-        <HeroStage pointerRef={pointerRef} onFailure={onFailure} />
+        <HeroStage
+          pointerRef={pointerRef}
+          containerRef={containerRef}
+          labelRefs={labelRefs}
+          onFailure={onFailure}
+        />
       </Canvas>
+      <div className="hero-3d-labels" aria-hidden="true">
+        {HERO_NODES.map((node, idx) => (
+          <div
+            key={node.label}
+            ref={(el) => {
+              labelRefs.current[idx] = el
+            }}
+            className="hero-3d-pill"
+            style={{ '--pill-tone': node.color }}
+          >
+            {node.label}
+          </div>
+        ))}
+      </div>
     </div>
   )
 }
