@@ -2,8 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react'
 import { BrowserRouter, Routes, Route, useNavigate, useLocation } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import { MotionConfig } from 'framer-motion'
-import Sidebar from './components/Sidebar'
-import TopBar from './components/TopBar'
+import Navbar from './components/Navbar'
 import CommandPalette from './components/CommandPalette'
 import RightPanel from './components/RightPanel'
 import { AmbientBackdrop, SceneTransition } from './components/ui3d'
@@ -25,6 +24,7 @@ function classifyHealthError(err) {
   return err.message || 'Connection failed'
 }
 
+const Landing = React.lazy(() => import('./pages/Landing'))
 const Studio = React.lazy(() => import('./pages/Studio'))
 const Dashboard = React.lazy(() => import('./pages/Dashboard'))
 const RunEvaluation = React.lazy(() => import('./pages/RunEvaluation'))
@@ -199,43 +199,51 @@ function AppShell() {
     localStorage.setItem(HISTORY_KEY, JSON.stringify(updated))
   }
 
+  const isLanding = location.pathname === '/'
+  const routes = (
+    <React.Suspense fallback={<p role="status" className="p-6 text-sm text-slate-300">Loading page…</p>}>
+      <Routes>
+        <Route path="/" element={<Landing />} />
+        <Route path="/dashboard" element={<Dashboard evalHistory={evalHistory} />} />
+        <Route path="/run" element={<RunEvaluation addEval={addEval} />} />
+        <Route path="/debate" element={<DebatePanel />} />
+        <Route path="/rag" element={<Studio key="rag" rag />} />
+        <Route path="/optimizer" element={<Studio key="optimizer" />} />
+        <Route path="/batch" element={<BatchQueue />} />
+        <Route path="/templates" element={<Templates />} />
+        <Route path="/results" element={<Results evalHistory={evalHistory} />} />
+        <Route path="/compare" element={<Compare evalHistory={evalHistory} />} />
+        <Route path="/reports" element={<Reports evalHistory={evalHistory} />} />
+        <Route path="/model-card" element={<ModelCard />} />
+        <Route path="/ab-test" element={<ABTest />} />
+        <Route path="/redteam" element={<RedTeam evalHistory={evalHistory} />} />
+        <Route path="/history" element={<History />} />
+        <Route path="/regression" element={<Regression />} />
+        <Route path="/playground" element={<Playground />} />
+        <Route path="/usage" element={<TokenUsage />} />
+        <Route path="/settings" element={<Settings />} />
+      </Routes>
+    </React.Suspense>
+  )
+
   return (
-    <div className="relative h-dvh overflow-hidden bg-slate-950">
+    <div className="relative min-h-dvh flex flex-col bg-slate-950">
       <AmbientBackdrop />
-      <div className="relative z-10 flex h-dvh overflow-hidden p-2.5 gap-2.5">
-        <Sidebar apiStatus={apiStatus} lastApiError={lastApiError} onRetryApi={retryApi} />
-        <div className="flex flex-col flex-1 min-w-0 gap-2.5">
-          <TopBar onSearchOpen={() => setCmdOpen(true)} />
-          <main className="flex-1 overflow-y-auto workspace">
-            <SceneTransition routeKey={location.pathname}>
-              <React.Suspense fallback={<p role="status" className="p-6 text-sm text-slate-300">Loading page…</p>}>
-                <Routes>
-                  <Route path="/" element={<Dashboard evalHistory={evalHistory} />} />
-                  <Route path="/run" element={<RunEvaluation addEval={addEval} />} />
-                  <Route path="/debate" element={<DebatePanel />} />
-                  <Route path="/rag" element={<Studio key="rag" rag />} />
-                  <Route path="/optimizer" element={<Studio key="optimizer" />} />
-                  <Route path="/batch" element={<BatchQueue />} />
-                  <Route path="/templates" element={<Templates />} />
-                  <Route path="/results" element={<Results evalHistory={evalHistory} />} />
-                  <Route path="/compare" element={<Compare evalHistory={evalHistory} />} />
-                  <Route path="/reports" element={<Reports evalHistory={evalHistory} />} />
-                  <Route path="/model-card" element={<ModelCard />} />
-                  <Route path="/ab-test" element={<ABTest />} />
-                  <Route path="/redteam" element={<RedTeam evalHistory={evalHistory} />} />
-                  <Route path="/history" element={<History />} />
-                  <Route path="/regression" element={<Regression />} />
-                  <Route path="/playground" element={<Playground />} />
-                  <Route path="/usage" element={<TokenUsage />} />
-                  <Route path="/settings" element={<Settings />} />
-                </Routes>
-              </React.Suspense>
-            </SceneTransition>
-          </main>
-        </div>
-        {rightPanelOpen && <RightPanel evalHistory={evalHistory} onClose={() => setRightPanelOpen(false)} />}
-        <CommandPalette isOpen={cmdOpen} onClose={() => setCmdOpen(false)} />
-      </div>
+      <Navbar
+        apiStatus={apiStatus}
+        lastApiError={lastApiError}
+        onRetryApi={retryApi}
+        onSearchOpen={() => setCmdOpen(true)}
+      />
+      <main className="relative z-10 flex-1 workspace">
+        {isLanding ? routes : (
+          <SceneTransition routeKey={location.pathname}>
+            {routes}
+          </SceneTransition>
+        )}
+      </main>
+      {rightPanelOpen && <RightPanel evalHistory={evalHistory} onClose={() => setRightPanelOpen(false)} />}
+      <CommandPalette isOpen={cmdOpen} onClose={() => setCmdOpen(false)} />
     </div>
   )
 }

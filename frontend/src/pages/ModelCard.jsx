@@ -318,7 +318,7 @@ export default function ModelCard() {
   }, [cardMarkdown])
 
   return (
-    <div className="flex h-full overflow-hidden text-slate-200">
+    <div className="flex flex-col lg:flex-row min-h-[calc(100dvh-64px)] lg:h-[calc(100dvh-64px)] overflow-hidden text-slate-200">
       
       {/* LEFT PANEL: SELECT MODEL */}
       <div className="w-72 border-r border-white/10 bg-slate-950/50 backdrop-blur-xl flex flex-col shrink-0">

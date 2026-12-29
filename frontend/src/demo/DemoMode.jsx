@@ -55,7 +55,7 @@ function Replay({ tour }) {
     </div>
     <main key={attempt} className="workspace overflow-y-auto min-h-0">
       <SceneTransition routeKey={id}>
-        {id === 'debate' ? <DebatePanel recording={recording}/> : <Studio rag={id === 'rag'} recording={recording}/>}
+        {id === 'debate' ? <DebatePanel recording={recording} onPlayDemo={replay}/> : <Studio rag={id === 'rag'} recording={recording}/>}
       </SceneTransition>
     </main>
   </>
@@ -68,16 +68,16 @@ export default function DemoMode() {
     <AmbientBackdrop />
     <div className="demo-shell">
       <header className="demo-bar glass-dock">
-        <div className="flex items-center gap-2 font-bold">
+        <Link to="/" className="flex items-center gap-2 font-bold text-white">
           <Layers size={20} className="text-cyan-300" />
           <span>Critic<span className="text-cyan-300">AI</span></span>
           <span className="text-xs text-violet-300">Demo Mode</span>
-        </div>
+        </Link>
         <nav aria-label="Demo features">
           {tours.map(({ id, title, icon: Icon }) => <Link key={id} to={'/demo/' + id}
             aria-current={tour.id === id ? 'page' : undefined}><Icon size={15}/>{title}</Link>)}
         </nav>
-        <Link to="/" className="text-slate-300"><X size={14}/> Exit demo</Link>
+        <Link to="/dashboard" className="text-slate-300"><X size={14}/> Exit demo</Link>
       </header>
       <Replay key={tour.id} tour={tour} />
     </div>
