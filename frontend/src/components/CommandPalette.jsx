@@ -2,16 +2,17 @@
 import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
-  Play, Search, X, LayoutDashboard, Zap, ListOrdered, LayoutTemplate,
+  Play, Search, X, LayoutDashboard, Layers, Zap, ListOrdered, LayoutTemplate,
   FlaskConical, BarChart2, GitCompare, Swords, FileText, CreditCard,
   Shield, History, TrendingUp, Gauge, Settings, ArrowRight, Users, BookOpen, WandSparkles,
 } from 'lucide-react'
 
 const ROUTES = [
-  { to: '/demo', icon: Play, label: 'Demo Mode', group: 'Navigation' },
-  { to: '/rag', icon: BookOpen, label: 'RAG Evaluation Studio', group: 'Navigation' },
-  { to: '/optimizer', icon: WandSparkles, label: 'Prompt Optimizer', group: 'Navigation' },
-  { to: '/',          icon: LayoutDashboard, label: 'Dashboard',       group: 'Navigation' },
+  { to: '/',          icon: Layers,          label: 'Home',            group: 'Navigation' },
+  { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard',       group: 'Navigation' },
+  { to: '/demo',      icon: Play,            label: 'Demo Mode',       group: 'Navigation' },
+  { to: '/rag',       icon: BookOpen,        label: 'RAG Studio',      group: 'Navigation' },
+  { to: '/optimizer', icon: WandSparkles,    label: 'Prompt Optimizer',group: 'Navigation' },
   { to: '/run',       icon: Zap,             label: 'Run Evaluation',  group: 'Navigation' },
   { to: '/debate',    icon: Users,           label: 'Debate Panel',    group: 'Navigation' },
   { to: '/batch',     icon: ListOrdered,     label: 'Batch Queue',     group: 'Navigation' },

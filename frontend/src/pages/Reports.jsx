@@ -57,7 +57,7 @@ export default function Reports({ evalHistory }) {
   }
 
   return (
-    <div className="p-6 max-w-7xl mx-auto h-full flex flex-col space-y-4 animate-fade-in">
+    <div className="p-6 max-w-7xl mx-auto min-h-[calc(100dvh-64px)] lg:h-[calc(100dvh-64px)] flex flex-col space-y-4 animate-fade-in">
       {/* Top Header */}
       <div className="flex flex-wrap gap-3 justify-between items-center shrink-0">
         <div>

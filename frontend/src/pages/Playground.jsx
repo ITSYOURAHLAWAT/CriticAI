@@ -286,7 +286,7 @@ export default function Playground() {
       variants={stagger}
       initial="hidden"
       animate="visible"
-      className="flex h-full overflow-hidden text-slate-300"
+      className="flex flex-col lg:flex-row min-h-[calc(100dvh-64px)] lg:h-[calc(100dvh-64px)] overflow-hidden text-slate-300"
     >
       {/* ─── LEFT COLUMN: CONFIG (w-64) ─── */}
       <motion.div variants={fadeUp} className="w-64 border-r border-white/10 bg-slate-950/45 backdrop-blur-xl overflow-y-auto p-4 space-y-6 flex flex-col shrink-0">
