@@ -471,15 +471,15 @@ aside.glass-dock nav a[aria-current] svg { color: #6de9ff; }
 
 
 /* Recruiter demo */
-.demo-launch, .demo-bar a, .demo-player button {
+.demo-launch, .demo-bar a, .demo-bar button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  padding: 9px 13px;
-  font-size: .8rem;
+  gap: 6px;
+  padding: 6px 10px;
+  font-size: .76rem;
   font-weight: 600;
-  border-radius: 10px;
+  border-radius: 9px;
   white-space: nowrap;
   transition: background .2s, box-shadow .2s;
 }
@@ -492,44 +492,53 @@ aside.glass-dock nav a[aria-current] svg { color: #6de9ff; }
 .demo-shell {
   position: relative;
   margin: auto;
-  max-width: 1280px;
+  max-width: 1320px;
   height: 100dvh;
   display: grid;
-  grid-template-rows: auto auto minmax(0,1fr);
+  grid-template-rows: auto minmax(0,1fr);
   grid-template-columns: minmax(0,1fr);
-  gap: 10px;
-  padding: 14px;
+  gap: 8px;
+  padding: 10px 14px;
 }
-.demo-bar, .demo-player {
+.demo-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  border-radius: 16px;
-  padding: 12px 20px;
+  border-radius: 14px;
+  padding: 8px 14px;
+}
+.demo-bar-brand, .demo-bar-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
 }
 .demo-bar nav { display: flex; gap: 4px; color: #b9c4dc; }
-.demo-bar a:hover, .demo-player button:hover { background-color: #788aff25; }
-.demo-player { padding-block: 6px; font-size: .78rem; color: #8df6df; }
-.demo-player button { color: #d7e4ff; }
-.demo-dot { width: 7px; height: 7px; border-radius: 50%; background: #67fdd9; box-shadow: 0 0 10px #67fdd9; }
-.demo-player progress { appearance: none; flex: 1; min-width: 0; height: 4px; border: 0; background: #ffffff18; border-radius: 4px; }
-.demo-player progress::-webkit-progress-bar { background: transparent; }
-.demo-player progress::-webkit-progress-value { background: linear-gradient(90deg,#8971ff,#4dfbde); border-radius: 4px; transition: width .45s; }
-.demo-player progress::-moz-progress-bar { background: #4dfbde; }
-@media (max-width: 860px) {
-  .demo-shell { padding: 6px; gap: 6px; }
-  .demo-bar, .demo-player { flex-wrap: wrap; padding: 6px 10px; gap: 6px; }
-  .demo-bar nav { order: 3; width: 100%; }
-  .demo-bar nav a { flex: 1; white-space: normal; text-align: center; }
-  .demo-bar a, .demo-player button { font-size: .72rem; padding: 7px 5px; }
-  .demo-player progress { order: 3; flex-basis: 100%; }
-  .demo-player { font-size: .7rem; }
+.demo-bar a:hover, .demo-bar button:hover { background-color: #788aff25; }
+.demo-bar button { color: #d7e4ff; }
+.demo-status-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: .74rem;
+  color: #8df6df;
 }
-@media (max-width: 540px) {
-  .demo-bar nav svg, header.glass-dock:has(.demo-launch) > div:last-child { display: none; }
+.demo-status-label { white-space: nowrap; font-weight: 600; }
+.demo-dot { width: 7px; height: 7px; border-radius: 50%; background: #67fdd9; box-shadow: 0 0 10px #67fdd9; flex-shrink: 0; }
+.demo-bar progress { appearance: none; width: 92px; height: 4px; border: 0; background: #ffffff18; border-radius: 4px; }
+.demo-bar progress::-webkit-progress-bar { background: transparent; }
+.demo-bar progress::-webkit-progress-value { background: linear-gradient(90deg,#8971ff,#4dfbde); border-radius: 4px; transition: width .45s; }
+.demo-bar progress::-moz-progress-bar { background: #4dfbde; }
+@media (max-width: 1020px) {
+  .demo-shell { padding: 6px; gap: 6px; }
+  .demo-bar { flex-wrap: wrap; padding: 8px 10px; gap: 8px; }
+  .demo-bar-brand, .demo-bar-controls { width: 100%; justify-content: space-between; }
+  .demo-bar progress { flex: 1; width: auto; min-width: 60px; }
+}
+@media (max-width: 640px) {
+  .demo-bar nav svg, .demo-dot { display: none; }
+  .demo-bar a, .demo-bar button { font-size: .7rem; padding: 6px 6px; }
   .demo-launch { padding: 7px; font-size: .7rem; }
-  .demo-player > div:first-child { flex-direction: column; align-items: start; gap: 0; }
-  .demo-dot { display: none; }
 }
 

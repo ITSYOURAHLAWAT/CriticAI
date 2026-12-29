@@ -14,7 +14,7 @@ const tours = [
   { id: 'optimizer', title: 'Prompt Optimizer', icon: WandSparkles, run: optimizer },
 ]
 
-function Replay({ tour }) {
+function DemoSession({ tour }) {
   const [step, setStep] = useState(0)
   const [paused, setPaused] = useState(false)
   const [attempt, setAttempt] = useState(0)
@@ -35,51 +35,66 @@ function Replay({ tour }) {
   }
 
   const recording = { ...run, step }
-  return <>
-    <div className="demo-player glass-panel">
-      <div className="flex items-center gap-2">
-        <span className="demo-dot" />
-        <span aria-live="polite">{done ? 'Replay complete' : paused ? 'Paused' : 'Replaying'}</span>
-        <span className="text-slate-400">· Saved AI responses</span>
-      </div>
-      <progress value={step} max={run.events.length} aria-label="Replay progress" />
-      <div className="flex items-center gap-2">
-        {done && <button onClick={() => document.getElementById('demo-results')?.scrollIntoView({ block: 'start' })}>
-          {id === 'debate' ? 'View verdict' : 'View results'}
-        </button>}
-        {!done && <button onClick={() => setPaused(!paused)}>
-          {paused ? <Play size={13}/> : <Pause size={13}/>}{paused ? 'Resume' : 'Pause'}
-        </button>}
-        <button onClick={replay}><RotateCcw size={13}/> Replay</button>
-      </div>
+
+  return (
+    <div className="demo-shell">
+      <header className="demo-bar glass-dock">
+        <div className="demo-bar-brand">
+          <Link to="/" className="flex items-center gap-2 font-bold text-white shrink-0">
+            <Layers size={18} className="text-cyan-300" />
+            <span>Critic<span className="text-cyan-300">AI</span></span>
+            <span className="text-[11px] text-violet-300 font-semibold">Demo</span>
+          </Link>
+          <nav aria-label="Demo features">
+            {tours.map(({ id: tourId, title, icon: Icon }) => (
+              <Link key={tourId} to={'/demo/' + tourId} aria-current={id === tourId ? 'page' : undefined}>
+                <Icon size={14} />{title}
+              </Link>
+            ))}
+          </nav>
+        </div>
+
+        <div className="demo-bar-controls">
+          <div className="demo-status-wrap">
+            <span className="demo-dot" />
+            <span aria-live="polite" className="demo-status-label">
+              {done ? 'Complete' : paused ? 'Paused' : 'Replaying'}
+            </span>
+            <progress value={step} max={run.events.length} aria-label="Replay progress" />
+          </div>
+          <div className="flex items-center gap-1.5 shrink-0">
+            {done && (
+              <button type="button" onClick={() => document.getElementById('demo-results')?.scrollIntoView({ block: 'start' })}>
+                {id === 'debate' ? 'Verdict' : 'Results'}
+              </button>
+            )}
+            {!done && (
+              <button type="button" onClick={() => setPaused(!paused)}>
+                {paused ? <Play size={12} /> : <Pause size={12} />}{paused ? 'Resume' : 'Pause'}
+              </button>
+            )}
+            <button type="button" onClick={replay}><RotateCcw size={12} /> Replay</button>
+            <Link to="/dashboard" className="demo-exit text-slate-300"><X size={13} /> Exit</Link>
+          </div>
+        </div>
+      </header>
+
+      <main key={attempt} className="workspace overflow-y-auto min-h-0">
+        <SceneTransition routeKey={id}>
+          {id === 'debate' ? <DebatePanel recording={recording} onPlayDemo={replay} /> : <Studio rag={id === 'rag'} recording={recording} />}
+        </SceneTransition>
+      </main>
     </div>
-    <main key={attempt} className="workspace overflow-y-auto min-h-0">
-      <SceneTransition routeKey={id}>
-        {id === 'debate' ? <DebatePanel recording={recording} onPlayDemo={replay}/> : <Studio rag={id === 'rag'} recording={recording}/>}
-      </SceneTransition>
-    </main>
-  </>
+  )
 }
 
 export default function DemoMode() {
   const { feature } = useParams()
   const tour = tours.find(t => t.id === feature) || tours[0]
-  return <div className="h-dvh overflow-hidden">
-    <AmbientBackdrop />
-    <div className="demo-shell">
-      <header className="demo-bar glass-dock">
-        <Link to="/" className="flex items-center gap-2 font-bold text-white">
-          <Layers size={20} className="text-cyan-300" />
-          <span>Critic<span className="text-cyan-300">AI</span></span>
-          <span className="text-xs text-violet-300">Demo Mode</span>
-        </Link>
-        <nav aria-label="Demo features">
-          {tours.map(({ id, title, icon: Icon }) => <Link key={id} to={'/demo/' + id}
-            aria-current={tour.id === id ? 'page' : undefined}><Icon size={15}/>{title}</Link>)}
-        </nav>
-        <Link to="/dashboard" className="text-slate-300"><X size={14}/> Exit demo</Link>
-      </header>
-      <Replay key={tour.id} tour={tour} />
+  return (
+    <div className="h-dvh overflow-hidden">
+      <AmbientBackdrop />
+      <DemoSession key={tour.id} tour={tour} />
     </div>
-  </div>
+  )
 }

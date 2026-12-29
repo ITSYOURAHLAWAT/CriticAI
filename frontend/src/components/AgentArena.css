@@ -2,7 +2,7 @@
   position: relative;
   isolation: isolate;
   container-type: inline-size;
-  height: clamp(410px, 54vh, 470px);
+  height: clamp(395px, 52vh, 470px);
   overflow: hidden;
   border: 1px solid #9182ff33;
   border-radius: 16px;

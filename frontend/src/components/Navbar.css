@@ -3,9 +3,21 @@
   top: 0;
   z-index: 50;
   width: 100%;
-  background: rgba(7, 10, 22, 0.86);
+  background: rgba(7, 10, 22, 0.9);
   border-bottom: 1px solid rgba(148, 163, 184, 0.14);
   backdrop-filter: blur(18px) saturate(135%);
+}
+
+.site-navbar[data-menu-open="true"] {
+  background: #080c1c;
+}
+
+.mega-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  background: rgba(2, 4, 14, 0.72);
+  backdrop-filter: blur(4px);
 }
 
 .site-navbar-inner {
@@ -184,16 +196,15 @@
   box-shadow: 0 0 8px #ef4444;
 }
 
-/* Mega menu dropdown panel */
+/* Mega menu dropdown panel (opaque surface) */
 .mega-panel {
   position: absolute;
   left: 0;
   right: 0;
   top: 100%;
-  background: rgba(8, 12, 26, 0.96);
-  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
-  box-shadow: 0 28px 70px rgba(2, 4, 16, 0.82);
-  backdrop-filter: blur(22px);
+  background: #0a0f22;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.24);
+  box-shadow: 0 28px 70px rgba(2, 4, 16, 0.9);
   animation: megaSlideIn 0.14s ease-out;
 }
 
@@ -298,14 +309,14 @@
 }
 
 .mega-item-desc {
-  display: block;
-  margin-top: 2px;
-  font-size: 11px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  margin-top: 3px;
+  font-size: 11.5px;
   line-height: 1.4;
   color: #94a3b8;
-  white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .mega-alert-badge {

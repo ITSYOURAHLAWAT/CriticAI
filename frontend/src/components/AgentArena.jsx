@@ -19,22 +19,22 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
 import { FastForward, Play, RotateCcw, Sparkles, X } from 'lucide-react'
 import './AgentArena.css'
 
-// Perspective depth staircase: 3 reviewers in a front arc, Consensus, Cross-debate, Judge stepping back and up
+// Perspective depth staircase with three-quarter camera angle so labels stay separated across depths
 const NODE_POSITIONS = [
-  [-2.9, 0.42, 2.15],
-  [0, 0.48, 3.05],
-  [2.9, 0.42, 2.15],
-  [0, 0.65, -0.35],
-  [0, 0.92, -3.1],
-  [0, 1.28, -5.85],
+  [-2.75, 0.38, 1.85],
+  [0, 0.42, 2.55],
+  [2.75, 0.38, 1.85],
+  [0, 0.55, -0.35],
+  [0, 0.72, -2.75],
+  [0, 0.98, -5.05],
 ]
 
 const FLOOR_Y = -0.35
 const INTRO_DURATION = 2.1
-const INTRO_START_POS = new Vector3(-3.6, 5.15, 11.2)
-const INTRO_START_TARGET = new Vector3(0.35, 0.45, -1.55)
-const DEFAULT_CAM_POS = new Vector3(0, 4.35, 8.85)
-const DEFAULT_TARGET = new Vector3(0, 0.28, -1.1)
+const INTRO_START_POS = new Vector3(-2.6, 5.5, 10.6)
+const INTRO_START_TARGET = new Vector3(0.3, 0.45, -1.2)
+const DEFAULT_CAM_POS = new Vector3(1.45, 5.05, 8.85)
+const DEFAULT_TARGET = new Vector3(0, 0.35, -0.95)
 
 const COLORS = {
   idle: '#908aba',
@@ -558,8 +558,8 @@ function CameraRig({
 
     const containerRect = containerRef.current?.getBoundingClientRect()
     const hudHeight = hudRef.current?.offsetHeight || 48
-    const topBound = hudHeight + 18
-    const bottomBound = size.height - (revealActive ? 94 : 16)
+    const topBound = hudHeight + 20
+    const bottomBound = size.height - (revealActive ? 94 : 18)
 
     const panelEl = detailPanelRef.current
     let panelBox = null
@@ -614,14 +614,14 @@ function CameraRig({
       const rawX = (projVec.current.x * 0.5 + 0.5) * size.width
       const rawY = (-projVec.current.y * 0.5 + 0.5) * size.height
 
-      const minX = 12 + w / 2
+      const minX = 16 + w / 2
       const minY = topBound + h / 2
       const maxY = Math.max(minY, bottomBound - h / 2)
       const y = MathUtils.clamp(rawY, minY, maxY)
 
       // Restrict right boundary to stay clear of an open detail panel on the right
       const panelBlocksRow = panelBox && y + h / 2 > panelBox.top && y - h / 2 < panelBox.bottom
-      const rowRightEdge = panelBlocksRow ? panelBox.left : size.width - 12
+      const rowRightEdge = panelBlocksRow ? panelBox.left : size.width - 16
       const maxX = Math.max(minX, rowRightEdge - w / 2)
       const x = MathUtils.clamp(rawX, minX, maxX)
 
@@ -1297,7 +1297,7 @@ export default function AgentArena({ nodes, selected, toggle, labels, onFailure,
           position: reducedMotion
             ? [DEFAULT_CAM_POS.x, DEFAULT_CAM_POS.y, DEFAULT_CAM_POS.z]
             : [INTRO_START_POS.x, INTRO_START_POS.y, INTRO_START_POS.z],
-          fov: 44,
+          fov: 42,
           near: 0.1,
           far: 60,
         }}

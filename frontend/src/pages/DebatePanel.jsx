@@ -563,22 +563,31 @@ export default function DebatePanel({ recording, onPlayDemo }) {
 
   return (
     <div className="relative min-h-full text-slate-100">
-      <div className="relative z-10 p-6 max-w-7xl mx-auto space-y-6">
+      <div className={`relative z-10 max-w-7xl mx-auto ${recording ? 'px-4 py-3 space-y-3' : 'p-6 space-y-6'}`}>
         {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
           <div>
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2.5 flex-wrap">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-violet-500/15 text-violet-300 border border-violet-400/30 backdrop-blur-md">
                 <Sparkles size={12} /> {recording ? 'Groq · GPT-OSS 20B' : telemetry.some(t => t.provider === 'Groq') ? 'Groq fallback · GPT-OSS 20B' : 'Gemini · Groq fallback'}
               </span>
               <span className="text-xs text-slate-400 font-mono">{recording ? 'LangGraph · Recorded run' : 'LangGraph · Live SSE'}</span>
+              {recording && (
+                <h1 className="text-lg font-bold tracking-tight text-slate-50">
+                  Multi-Agent Debate Panel
+                </h1>
+              )}
             </div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-50 mt-2">
-              Multi-Agent Debate Panel
-            </h1>
-            <p className="text-sm text-slate-400 mt-0.5">
-              {recording ? 'Follow three reviewers as they debate the ClipCampus pitch and reach a verdict.' : 'Three agents review your submission and deliver a scored verdict. If Gemini is overloaded or reaches its quota, Groq processes the remaining requests.'}
-            </p>
+            {!recording && (
+              <>
+                <h1 className="text-2xl font-bold tracking-tight text-slate-50 mt-2">
+                  Multi-Agent Debate Panel
+                </h1>
+                <p className="text-sm text-slate-400 mt-0.5">
+                  Three agents review your submission and deliver a scored verdict. If Gemini is overloaded or reaches its quota, Groq processes the remaining requests.
+                </p>
+              </>
+            )}
           </div>
 
           <div className="flex items-center gap-2.5 flex-wrap shrink-0 md:max-w-[45%] md:justify-end">
@@ -664,10 +673,10 @@ export default function DebatePanel({ recording, onPlayDemo }) {
         </AnimatePresence>
 
         {recording ? (
-          <details className="glass-panel rounded-2xl p-4 text-sm">
-            <summary className="cursor-pointer font-semibold text-cyan-300">Startup pitch · ClipCampus</summary>
-            <p className="mt-3 text-slate-200">{submission}</p>
-            <p className="mt-2 text-slate-400">{userFeedback}</p>
+          <details className="glass-panel rounded-xl px-4 py-2.5 text-xs">
+            <summary className="cursor-pointer font-semibold text-cyan-300">Startup pitch · ClipCampus (Saved prompt & rubric)</summary>
+            <p className="mt-2.5 text-slate-200 leading-relaxed">{submission}</p>
+            <p className="mt-1.5 text-slate-400 leading-relaxed">{userFeedback}</p>
           </details>
         ) : (
         <div className="rounded-2xl glass-panel p-5 space-y-4">
