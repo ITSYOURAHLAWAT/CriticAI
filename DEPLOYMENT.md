@@ -1,122 +1,50 @@
-﻿# CriticAI Deployment Guide ðŸš€
+# CriticAI deployment checklist
 
-## ðŸŒ Live URLs (fill in after deploying)
-| Service | URL |
-|---------|-----|
-| Frontend | _add after Vercel deploy_ |
-| Backend API | _add after Render deploy_ |
-| API Docs | `{backend-url}/docs` |
+## Prepare the release
 
----
+- [ ] Record the current production Git SHA, Render deploy ID, Vercel deployment URL and environment variable names. Keep secret values in a secret manager.
+- [ ] Pause automatic production deploys or use a release branch while integrating. Review in ancestry order, starting with `phase-1-security`, then `phase-2-agent-arena`, `phase-3-visual-polish` and `phase-4-performance`. Each branch includes the previous one. A single merge of the reviewed Phase 4 tip into `main` includes all four. Avoid independently squashing and replaying the same commits.
+- [ ] From the repository root run `pytest tests`. In `frontend/` run `npm ci`, `npm run build` and `npm run lint`. Verify the preview against a staging backend with an explicitly allowed origin.
+- [ ] Back up required data outside the service **before** restarting or changing environment variables. Verify that the backup restores in staging.
 
-## PART 1 â€” Backend â†’ Render.com (Free)
+## Storage and data loss
 
-### Step 1: Create a Render account
-Go to **https://render.com** â†’ click **"Get Started for Free"** â†’ sign up with GitHub.
+[Render free web services](https://render.com/docs/free) use temporary local storage. Redeploying, restarting or spinning down loses runtime changes. A new instance starts with files included in the release, including any checked-in example reports and Chroma files.
 
-### Step 2: Deploy the backend
-1. Click **"New +"** â†’ **"Web Service"**
-2. Select **"Build and deploy from a Git repository"**
-3. Connect your GitHub repo: **`ITSYOURAHLAWAT/CriticAI`**
-4. Configure the service:
-   | Field | Value |
-   |-------|-------|
-   | Name | `criticai-backend` |
-   | Region | Oregon (US West) |
-   | Branch | `main` |
-   | Runtime | **Python 3** |
-   | Root Directory | _(leave blank)_ |
-   | Build Command | `pip install -r requirements.txt` |
-   | Start Command | `uvicorn api.main:app --host 0.0.0.0 --port $PORT` |
-   | Instance Type | **Free** |
+| Location | What can disappear |
+| --- | --- |
+| `criticai.db` | Evaluation history, individual test results, model registry, cached AI summaries and model cards, rubrics, playground history, A/B runs, custom templates, API usage and batch sessions. Dashboard and regression history depend on these records. |
+| `reports/` | Generated HTML reports and JSON results. A missing HTML file can leave the summary available if the database survived independently. |
+| `chroma_data/` or local `CHROMA_PERSIST_DIR` | New local vector collections, documents and embeddings. |
+| Runtime `.env` | Provider keys, Ollama URL, webhook URLs and alert threshold saved through Settings. Put durable settings in Render's environment. |
+| Process memory | Temporary uploaded dataset sessions, active streams, running jobs and rate-limit counters. |
 
-5. Scroll down to **"Environment Variables"** â†’ add:
-   | Key | Value |
-   |-----|-------|
-   | `GROQ_API_KEY` | your key from console.groq.com |
-   | `GEMINI_API_KEY` | your key from aistudio.google.com |
-   | `ENVIRONMENT` | `production` |
+Browser storage and bundled demo recordings are independent of Render. For durable production history, move the database and reports to persistent storage and configure persistent vector storage. This version uses a repository-relative SQLite path and report directory. A database URL alone does not migrate them. Free instances cannot attach a persistent disk. Export needed reports and results while the instance is available. There is no full database backup endpoint.
 
-6. Click **"Create Web Service"**
-7. Wait **3â€“5 minutes** for first build to finish.
+## Render backend
 
-### Step 3: Verify backend is live
-Visit: `https://criticai-backend.onrender.com/health`
-Should return: `{"status": "healthy", "service": "criticai"}`
+- [ ] Use the repository root, Python 3.11, `pip install -r requirements.txt`, and the start command in `render.yaml` below.
 
-> **Note your Render backend URL** â€” you'll need it in Part 2.
-
----
-
-## PART 2 â€” Frontend â†’ Vercel (Free)
-
-### Step 1: Create a Vercel account
-Go to **https://vercel.com** â†’ click **"Sign Up"** â†’ continue with **GitHub**.
-
-### Step 2: Deploy the frontend
-1. Click **"Add New..."** â†’ **"Project"**
-2. Click **"Import"** next to **`ITSYOURAHLAWAT/CriticAI`**
-3. Configure:
-   | Field | Value |
-   |-------|-------|
-   | Framework Preset | **Vite** |
-   | Root Directory | **`frontend`** â† important! |
-   | Build Command | `npm run build` |
-   | Output Directory | `dist` |
-
-4. Expand **"Environment Variables"** â†’ add:
-   | Key | Value |
-   |-----|-------|
-   | `VITE_API_URL` | `https://criticai-backend.onrender.com` |
-   _(replace with your actual Render URL from Part 1)_
-
-5. Click **"Deploy"**
-6. Wait ~1 minute.
-7. Your app is live at: `https://criticai-xxx.vercel.app`
-
-### Step 3: Update CORS (one-time after first deploy)
-Once you know your Vercel URL, update `api/main.py` line ~68:
-
-```python
-CORS_ORIGINS = [
-    "https://your-actual-url.vercel.app",   # â† replace this
-    "https://criticai.vercel.app",
-]
+```sh
+uvicorn api.main:app --host 0.0.0.0 --port $PORT --no-proxy-headers
 ```
 
-Then commit & push â€” Render auto-redeploys in ~2 minutes.
+- [ ] Set `ENVIRONMENT=production`, `CRITICAI_SIMULATION=false`, `GROQ_API_KEY` for the studios and fallback, and `GEMINI_API_KEY` for debate. Avoid conflicting `GOOGLE_API_KEY` values. Set a random backend-only `ADMIN_TOKEN`. If omitted, administrative actions return 503.
+- [ ] Optional settings include `DEFAULT_PROVIDER`, `CRITICAI_MODEL`, `CRITICAI_GEMINI_MODEL`, `OLLAMA_BASE_URL` for a reachable Ollama service, `SLACK_WEBHOOK_URL`, `DISCORD_WEBHOOK_URL` and `ALERT_THRESHOLD`. For external Chroma verify connectivity and set `CHROMA_USE_HTTP=true`, `CHROMA_HOST` and `CHROMA_PORT`.
+- [ ] Leave platform-provided `PORT` and `RENDER` intact. Verify public ingress overwrites `CF-Connecting-IP`, forwards the literal `ADMIN_TOKEN` header and prevents direct untrusted traffic. Test two distinct client IPs and a spoofed X-Forwarded-For. Limits are per process.
+- [ ] Confirm the exact Vercel origin in `api/main.py` matches production. The current allowlist includes `https://critic-ai-application.vercel.app`. Add only specific approved custom or staging origins.
+- [ ] Release the backend first. Verify `/health`, `/stats`, CORS preflight, missing-token rejection and a valid authenticated provider test. Confirm SSE reaches the judge without proxy buffering.
 
----
+## Vercel frontend
 
-## ðŸ†“ Free API Keys
+- [ ] Select `frontend/` as the root and Vite as the framework. Use `npm ci`, `npm run build` and output directory `dist`. Keep `frontend/vercel.json` for direct navigation to SPA routes.
+- [ ] Set `VITE_API_URL` to the backend HTTPS origin, e.g. `https://criticai-backend.onrender.com`, without an `/api` suffix. Set preview and production separately and rebuild after changes. Never expose admin tokens, provider keys or webhook secrets in Vite variables.
+- [ ] Promote the frontend after backend checks pass. Hard-refresh `/reports` and `/demo/debate`. Verify the missing-report state, a known report, dashboard, mobile drawer, both studios and live debate. Check that initial dashboard requests exclude chart and Arena chunks. Verify demos with the API blocked.
 
-| Provider | URL | Free Limit | Card Required? |
-|----------|-----|------------|----------------|
-| Groq | console.groq.com | 14,400 req/day | âŒ No |
-| Gemini | aistudio.google.com | 1,500 req/day | âŒ No |
-| Ollama | ollama.com | Unlimited (local only) | âŒ No |
+## Rollback
 
----
-
-## âš ï¸ Free Tier Limitations
-
-| Limitation | Impact |
-|-----------|--------|
-| Render sleeps after **15 min** of inactivity | First request takes 30â€“50 sec to wake |
-| SQLite resets on Render restart | Eval history lost on redeploy |
-| No persistent disk on free Render | Use for demos; not for production data |
-| Ollama requires local machine | Not available on cloud deploy |
-
----
-
-## ðŸ”„ Redeploying After Code Changes
-
-```bash
-# In d:\Critic Ai\criticai
-git add .
-git commit -m "your change description"
-git push origin main
-```
-
-Both Render and Vercel auto-detect the push and redeploy automatically.
-
+1. Pause promotions. Record the failure and preserve recoverable data before any restart.
+2. Use [Vercel Instant Rollback](https://vercel.com/docs/instant-rollback) to restore the previous compatible production frontend. Check the API origin embedded in that build.
+3. If the backend is affected, select a known-good compatible deployment in [Render deploy history](https://render.com/docs/rollbacks). Keep admin protection in place. Restrict traffic before restoring any version that predates authentication. Verify environment settings separately.
+4. A code rollback does not recover deleted local data. Restore compatible external backups if available. Recheck health, authorization, CORS, report availability, history and SSE.
+5. Revert or fix the offending change in Git through review. Re-enable automatic deploys only when the release branch and production are aligned.

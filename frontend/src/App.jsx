@@ -7,23 +7,6 @@ import TopBar from './components/TopBar'
 import CommandPalette from './components/CommandPalette'
 import RightPanel from './components/RightPanel'
 import { AmbientBackdrop, SceneTransition } from './components/ui3d'
-import Studio from './pages/Studio'
-import Dashboard from './pages/Dashboard'
-import RunEvaluation from './pages/RunEvaluation'
-import DebatePanel from './pages/DebatePanel'
-import Results from './pages/Results'
-import Compare from './pages/Compare'
-import Reports from './pages/Reports'
-import RedTeam from './pages/RedTeam'
-import Settings from './pages/Settings'
-import History from './pages/History'
-import Playground from './pages/Playground'
-import ModelCard from './pages/ModelCard'
-import ABTest from './pages/ABTest'
-import Templates from './pages/Templates'
-import TokenUsage from './pages/TokenUsage'
-import Regression from './pages/Regression'
-import BatchQueue from './pages/BatchQueue'
 import { API_BASE, HISTORY_KEY } from './config'
 import axios from 'axios'
 import toast from 'react-hot-toast'
@@ -42,6 +25,23 @@ function classifyHealthError(err) {
   return err.message || 'Connection failed'
 }
 
+const Studio = React.lazy(() => import('./pages/Studio'))
+const Dashboard = React.lazy(() => import('./pages/Dashboard'))
+const RunEvaluation = React.lazy(() => import('./pages/RunEvaluation'))
+const DebatePanel = React.lazy(() => import('./pages/DebatePanel'))
+const Results = React.lazy(() => import('./pages/Results'))
+const Compare = React.lazy(() => import('./pages/Compare'))
+const Reports = React.lazy(() => import('./pages/Reports'))
+const RedTeam = React.lazy(() => import('./pages/RedTeam'))
+const Settings = React.lazy(() => import('./pages/Settings'))
+const History = React.lazy(() => import('./pages/History'))
+const Playground = React.lazy(() => import('./pages/Playground'))
+const ModelCard = React.lazy(() => import('./pages/ModelCard'))
+const ABTest = React.lazy(() => import('./pages/ABTest'))
+const Templates = React.lazy(() => import('./pages/Templates'))
+const TokenUsage = React.lazy(() => import('./pages/TokenUsage'))
+const Regression = React.lazy(() => import('./pages/Regression'))
+const BatchQueue = React.lazy(() => import('./pages/BatchQueue'))
 const DemoMode = React.lazy(() => import('./demo/DemoMode'))
 
 function AppShell() {
@@ -208,26 +208,28 @@ function AppShell() {
           <TopBar onSearchOpen={() => setCmdOpen(true)} />
           <main className="flex-1 overflow-y-auto workspace">
             <SceneTransition routeKey={location.pathname}>
-              <Routes>
-                <Route path="/" element={<Dashboard evalHistory={evalHistory} />} />
-                <Route path="/run" element={<RunEvaluation addEval={addEval} />} />
-                <Route path="/debate" element={<DebatePanel />} />
-                <Route path="/rag" element={<Studio key="rag" rag />} />
-                <Route path="/optimizer" element={<Studio key="optimizer" />} />
-                <Route path="/batch" element={<BatchQueue />} />
-                <Route path="/templates" element={<Templates />} />
-                <Route path="/results" element={<Results evalHistory={evalHistory} />} />
-                <Route path="/compare" element={<Compare evalHistory={evalHistory} />} />
-                <Route path="/reports" element={<Reports evalHistory={evalHistory} />} />
-                <Route path="/model-card" element={<ModelCard />} />
-                <Route path="/ab-test" element={<ABTest />} />
-                <Route path="/redteam" element={<RedTeam evalHistory={evalHistory} />} />
-                <Route path="/history" element={<History />} />
-                <Route path="/regression" element={<Regression />} />
-                <Route path="/playground" element={<Playground />} />
-                <Route path="/usage" element={<TokenUsage />} />
-                <Route path="/settings" element={<Settings />} />
-              </Routes>
+              <React.Suspense fallback={<p role="status" className="p-6 text-sm text-slate-300">Loading page…</p>}>
+                <Routes>
+                  <Route path="/" element={<Dashboard evalHistory={evalHistory} />} />
+                  <Route path="/run" element={<RunEvaluation addEval={addEval} />} />
+                  <Route path="/debate" element={<DebatePanel />} />
+                  <Route path="/rag" element={<Studio key="rag" rag />} />
+                  <Route path="/optimizer" element={<Studio key="optimizer" />} />
+                  <Route path="/batch" element={<BatchQueue />} />
+                  <Route path="/templates" element={<Templates />} />
+                  <Route path="/results" element={<Results evalHistory={evalHistory} />} />
+                  <Route path="/compare" element={<Compare evalHistory={evalHistory} />} />
+                  <Route path="/reports" element={<Reports evalHistory={evalHistory} />} />
+                  <Route path="/model-card" element={<ModelCard />} />
+                  <Route path="/ab-test" element={<ABTest />} />
+                  <Route path="/redteam" element={<RedTeam evalHistory={evalHistory} />} />
+                  <Route path="/history" element={<History />} />
+                  <Route path="/regression" element={<Regression />} />
+                  <Route path="/playground" element={<Playground />} />
+                  <Route path="/usage" element={<TokenUsage />} />
+                  <Route path="/settings" element={<Settings />} />
+                </Routes>
+              </React.Suspense>
             </SceneTransition>
           </main>
         </div>

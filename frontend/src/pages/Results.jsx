@@ -1,3 +1,4 @@
+import { adminApi, adminError } from '../adminApi'
 import React, { useState, useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
@@ -58,11 +59,11 @@ export default function Results() {
     if (!resultsData?.id) return
     setRegenerating(true)
     try {
-      const res = await axios.post(`${API_BASE}/summary/regenerate/${resultsData.id}`)
+      const res = await adminApi.post(`/summary/regenerate/${resultsData.id}`)
       setAiSummary(res.data)
       toast.success('🤖 AI Summary regenerated successfully!')
     } catch (e) {
-      toast.error('Failed to regenerate summary.')
+      toast.error(adminError(e, 'Failed to regenerate summary.'))
     } finally {
       setRegenerating(false)
     }

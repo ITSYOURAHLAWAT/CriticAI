@@ -30,6 +30,7 @@ criticai.db
 scratch/
 data/
 reports/*.json
+.ui-check/
 
 # ─── Frontend ───────────────────────────────────────────────────────────────
 frontend/node_modules/

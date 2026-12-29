@@ -30,7 +30,9 @@ export function TiltCard({
 
   const handleMouseMove = (e) => {
     const el = cardRef.current
-    if (!el || reduced) return
+    if (!el || reduced || el.closest('form, table') ||
+        el.querySelector('table, form, input, textarea, select, [role="slider"], [contenteditable="true"]') ||
+        el.classList.contains('model-tile')) return
     const rect = el.getBoundingClientRect()
     if (!rect.width || !rect.height) return
     const px = (e.clientX - rect.left) / rect.width

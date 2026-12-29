@@ -1,3 +1,4 @@
+import { adminApi, adminError } from '../adminApi'
 import React, { useState, useEffect, useMemo } from 'react'
 import { useSearchParams, useNavigate } from 'react-router-dom'
 import axios from 'axios'
@@ -150,11 +151,11 @@ export default function ModelCard() {
     }
     setRegenerating(true)
     try {
-      const res = await axios.post(`${API_BASE}/model-card/regenerate/${evalId}`)
+      const res = await adminApi.post(`/model-card/regenerate/${evalId}`)
       setCardMarkdown(res.data)
       toast.success('Model Card regenerated successfully!')
     } catch (err) {
-      toast.error('Failed to regenerate model card')
+      toast.error(adminError(err, 'Failed to regenerate model card'))
     } finally {
       setRegenerating(false)
     }

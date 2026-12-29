@@ -1,6 +1,6 @@
 ﻿import React, { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Play, Search, Command, Cpu, Zap, ChevronRight } from 'lucide-react'
+import { Menu, Play, Search, Command, Cpu, Zap, ChevronRight } from 'lucide-react'
 
 const BREADCRUMB_MAP = {
   '/rag': ['Evaluate', 'RAG Evaluation'],
@@ -14,11 +14,11 @@ const BREADCRUMB_MAP = {
   '/compare':   ['Analyze', 'Compare'],
   '/ab-test':   ['Analyze', 'A/B Testing'],
   '/regression':['Analyze', 'Regression'],
-  '/reports':   ['Explore', 'Reports'],
-  '/playground':['Explore', 'Playground'],
-  '/redteam':   ['Explore', 'Red-Team'],
+  '/reports':   ['Analyze', 'Reports'],
+  '/playground':['Evaluate', 'Playground'],
+  '/redteam':   ['Analyze', 'Red-Team'],
   '/history':   ['Manage', 'History'],
-  '/model-card':['Manage', 'Model Card'],
+  '/model-card':['Analyze', 'Model Card'],
   '/usage':     ['Manage', 'Usage & Costs'],
   '/settings':  ['Manage', 'Settings'],
 }
@@ -30,6 +30,8 @@ export default function TopBar({ onSearchOpen }) {
       style={{ height: 56 }}
     >
       {/* Breadcrumb */}
+      <button type="button" className="nav-opener" aria-label="Open navigation" aria-haspopup="dialog"
+        onClick={() => document.getElementById('mobile-nav')?.showModal()}><Menu size={19}/></button>
       <BreadCrumb />
 
       {/* Search trigger */}

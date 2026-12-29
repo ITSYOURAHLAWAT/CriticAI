@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react'
+﻿import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { BarChart2, Zap, TrendingUp, Activity, CheckCircle2, XCircle, RefreshCw, Inbox, Server, CreditCard, AlertCircle } from 'lucide-react'
@@ -6,6 +6,12 @@ import { API_BASE } from '../config'
 import { fadeUp, stagger } from '../lib/animations'
 import { SkeletonCard, SkeletonRow } from '../components/ui/Skeleton'
 import { TiltCard, RadialGauge } from '../components/ui3d'
+
+async function loadDashboard(path, signal) {
+  const response = await fetch(API_BASE + path, { signal })
+  if (!response.ok) throw new Error('Dashboard request failed')
+  return response.json()
+}
 
 function relativeTime(isoStr) {
   if (!isoStr) return ''
@@ -48,10 +54,10 @@ function StatusChip({ status }) {
 }
 
 const STAT_CARDS = [
-  { key: 'total_evaluations', label: 'Total Evals',    icon: Activity,    color: '#7C3AED', format: v => v ?? 0 },
+  { key: 'total_evaluations', label: 'Evaluations',    icon: Activity,    color: '#7C3AED', format: v => v ?? 0 },
   { key: 'models_evaluated',  label: 'Models',          icon: Server,      color: '#06B6D4', format: v => v ?? 0 },
-  { key: 'avg_pass_rate',     label: 'Avg Pass Rate',   icon: TrendingUp,  color: '#10b981', format: v => `${v ?? 0}%` },
-  { key: 'total_tests_run',   label: 'Tests Run',       icon: Zap,         color: '#f59e0b', format: v => (v ?? 0).toLocaleString() },
+  { key: 'avg_pass_rate',     label: 'Avg pass rate',   icon: TrendingUp,  color: '#10b981', format: v => `${v ?? 0}%` },
+  { key: 'total_tests_run',   label: 'Tests run',       icon: Zap,         color: '#f59e0b', format: v => (v ?? 0).toLocaleString() },
 ]
 
 export default function Dashboard() {
@@ -64,51 +70,66 @@ export default function Dashboard() {
   const [usageStats, setUsageStats]     = useState(null)
   const [regressionAlerts, setRegressionAlerts] = useState([])
 
+  const [historyFailed, setHistoryFailed] = useState(false)
+  const requests = useRef(null)
   const fetchAll = () => {
+    requests.current?.abort()
+    const controller = new AbortController()
+    requests.current = controller
+    const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(20000)])
+    setHistoryFailed(false)
     setLoadingStats(true)
     setLoadingEvals(true)
     setOffline(false)
-    fetch(`${API_BASE}/stats`)
-      .then(r => r.json())
+    loadDashboard('/stats', signal)
       .then(data => { setStats(data); setLoadingStats(false) })
-      .catch(() => { setOffline(true); setLoadingStats(false) })
-    fetch(`${API_BASE}/evaluations?limit=10`)
-      .then(r => r.json())
+      .catch(() => {
+        if (controller.signal.aborted) return
+        setStats(null)
+        setOffline(true)
+        setLoadingStats(false)
+      })
+    loadDashboard('/evaluations?limit=10', signal)
       .then(data => { setEvals(data || []); setLoadingEvals(false) })
-      .catch(() => setLoadingEvals(false))
-    fetch(`${API_BASE}/usage/stats`)
-      .then(r => r.json())
+      .catch(() => {
+        if (controller.signal.aborted) return
+        setHistoryFailed(true)
+        setLoadingEvals(false)
+      })
+    loadDashboard('/usage/stats', signal)
       .then(data => setUsageStats(data))
-      .catch(() => {})
-    fetch(`${API_BASE}/regression/alerts`)
-      .then(r => r.json())
+      .catch(() => { if (!controller.signal.aborted) setUsageStats(null) })
+    loadDashboard('/regression/alerts', signal)
       .then(data => setRegressionAlerts(data || []))
-      .catch(() => {})
+      .catch(() => { if (!controller.signal.aborted) setRegressionAlerts([]) })
   }
 
-  useEffect(() => { fetchAll() }, [])
+  useEffect(() => {
+    fetchAll()
+    return () => requests.current?.abort()
+  }, [])
 
   return (
     <motion.div
       variants={stagger}
       initial="hidden"
       animate="visible"
-      className="p-6 max-w-6xl mx-auto space-y-6"
+      className="dashboard p-6 max-w-7xl mx-auto space-y-5"
     >
       {/* Header */}
       <motion.div variants={fadeUp} className="flex flex-wrap gap-3 items-center justify-between">
         <div>
           <h1 className="text-2xl font-black text-white">Dashboard</h1>
-          <p className="text-xs text-slate-500 mt-0.5">Model performance across all evaluations</p>
+          <p className="text-xs text-slate-500 mt-0.5">Track model quality across evaluation runs.</p>
         </div>
         <div className="flex gap-2">
           <button
-            onClick={fetchAll}
+            disabled={loadingStats || loadingEvals} onClick={fetchAll}
             className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white transition-all"
             style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border-subtle)' }}
           >
             <RefreshCw size={12} className={(loadingStats || loadingEvals) ? 'animate-spin' : ''} />
-            Refresh
+            {loadingStats || loadingEvals ? 'Loading…' : 'Refresh'}
           </button>
           <button
             onClick={() => navigate('/run')}
@@ -125,8 +146,8 @@ export default function Dashboard() {
         <motion.div variants={fadeUp} className="rounded-2xl p-4 flex items-center gap-3" style={{ background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.2)' }}>
           <AlertCircle size={16} className="text-red-400 shrink-0" />
           <div className="flex-1">
-            <p className="text-red-300 text-sm font-semibold">Backend Offline</p>
-            <p className="text-red-500 text-xs">Could not reach API at {API_BASE}. Start uvicorn on port 8000.</p>
+            <p className="text-red-300 text-sm font-semibold">Metrics unavailable</p>
+            <p className="text-red-500 text-xs">Check your connection and retry to load model performance.</p>
           </div>
           <button onClick={fetchAll} className="text-xs px-3 py-1.5 rounded-lg text-red-400 hover:bg-red-500/10 transition-all" style={{ border: '1px solid rgba(239,68,68,0.3)' }}>Retry</button>
         </motion.div>
@@ -156,7 +177,7 @@ export default function Dashboard() {
       })()}
 
       {/* Best model banner */}
-      {stats?.best_model && (
+      {!loadingStats && stats?.best_model && (
         <motion.div variants={fadeUp}>
           <TiltCard maxTilt={3} spotlightColor="rgba(124,58,237,0.22)" innerClassName="leader p-5 flex items-center justify-between gap-4">
             <div className="flex items-center gap-4">
@@ -164,23 +185,25 @@ export default function Dashboard() {
                 <TrendingUp size={17} className="text-violet-300" />
               </div>
               <div>
-                <p className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Best Performing Model</p>
+                <p className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Top model</p>
                 <p className="text-white font-bold text-xl tracking-tight break-all">
                   {stats.best_model}
-                  <span className="block text-xs font-semibold text-emerald-300">Highest pass rate</span>
+                  <span className="block text-xs font-semibold text-emerald-300">Best recorded pass rate</span>
                 </p>
               </div>
             </div>
+            <div aria-hidden="true" className="leader-wave" />
+            <button className="leader-link" onClick={() => navigate('/results?model=' + encodeURIComponent(stats.best_model))}>View results →</button>
             <RadialGauge score={stats.best_score} max={100} size={88} strokeWidth={6} label="" suffix="%" decimals={0} />
           </TiltCard>
         </motion.div>
       )}
 
       {/* Stat cards */}
-      <motion.div variants={stagger} className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <motion.div variants={stagger} className="metrics grid grid-cols-2 lg:grid-cols-4 gap-4" aria-busy={loadingStats}>
         {loadingStats
           ? [1,2,3,4].map(i => <SkeletonCard key={i} rows={2} />)
-          : STAT_CARDS.map(card => (
+          : !offline && STAT_CARDS.map(card => (
               <motion.div key={card.key} variants={fadeUp}>
                 <TiltCard spotlightColor={`${card.color}28`} maxTilt={5} innerClassName="metric p-5 group">
                   <div className="pointer-events-none absolute -top-6 -right-6 w-20 h-20 rounded-full opacity-[0.12] blur-2xl" style={{ background: card.color }} />
@@ -237,6 +260,11 @@ export default function Dashboard() {
           <div className="divide-y" style={{ borderColor: 'var(--border-subtle)' }}>
             {[1,2,3,4].map(i => <SkeletonRow key={i} />)}
           </div>
+        ) : historyFailed ? (
+          <div className="p-8 text-center text-sm" role="alert">
+            Recent evaluations could not load.
+            <button className="ml-3 text-cyan-300" onClick={fetchAll}>Retry</button>
+          </div>
         ) : evals.length === 0 ? (
           <div className="p-14 flex flex-col items-center gap-4 text-center">
             <div className="p-4 rounded-2xl" style={{ background: 'rgba(124,58,237,0.08)' }}>
@@ -251,7 +279,7 @@ export default function Dashboard() {
             </button>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="recent-runs overflow-x-auto">
             <table className="w-full text-xs">
               <thead>
                 <tr style={{ borderBottom: '1px solid var(--border-subtle)' }}>
@@ -264,20 +292,20 @@ export default function Dashboard() {
                 {evals.map((ev, idx) => (
                   <tr key={ev.id} className="group hover:bg-white/[0.02] transition-colors" style={{ borderBottom: '1px solid var(--border-subtle)' }}>
                     <td className="px-4 py-3.5 text-slate-700 font-mono">{idx + 1}</td>
-                    <td className="px-4 py-3.5"><span className="font-semibold text-slate-200 truncate max-w-[160px] block">{ev.model}</span></td>
+                    <td className="px-4 py-3.5"><button title={ev.model} className="run-model font-semibold text-slate-200 truncate max-w-[170px] block hover:text-cyan-300" onClick={() => navigate('/results?model=' + encodeURIComponent(ev.model))}>{ev.model}</button></td>
                     <td className="px-4 py-3.5">
                       <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md" style={{ background: 'rgba(124,58,237,0.12)', border: '1px solid rgba(124,58,237,0.2)', color: '#a78bfa' }}>{ev.provider || 'groq'}</span>
                     </td>
                     <td className="px-4 py-3.5 text-slate-500 truncate max-w-[100px]">{ev.template_id ? `📋 ${ev.template_id}` : ev.dataset_filename ? `📁 ${ev.dataset_filename}` : ev.prompt_category || 'all'}</td>
-                    <td className="px-4 py-3.5 text-slate-500 font-mono-crisp">{ev.num_tests}</td>
+                    <td className="px-4 py-3.5 text-slate-500 font-mono-crisp">{ev.num_tests}<span className="run-unit"> tests</span></td>
                     <td className="px-4 py-3.5">{ev.status === 'completed' ? <PassBadge rate={ev.pass_rate} /> : <span className="text-slate-700">—</span>}</td>
                     <td className="px-4 py-3.5"><StatusChip status={ev.status} /></td>
                     <td className="px-4 py-3.5 text-slate-600 whitespace-nowrap">{relativeTime(ev.created_at)}</td>
                     <td className="px-4 py-3.5">
-                      <div className="flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <div className="flex items-center gap-1.5 transition-opacity">
                         <button onClick={() => navigate(`/results?model=${encodeURIComponent(ev.model)}`)} className="px-2.5 py-1 rounded-md text-[10px] font-bold transition-all" style={{ background: 'rgba(6,182,212,0.12)', border: '1px solid rgba(6,182,212,0.25)', color: '#22d3ee' }}>Results</button>
                         {ev.status === 'completed' && (
-                          <button onClick={() => navigate(`/model-card?model=${encodeURIComponent(ev.model)}`)} className="p-1.5 rounded-md transition-all hover:bg-violet-600/20" style={{ background: 'rgba(124,58,237,0.1)', border: '1px solid rgba(124,58,237,0.2)', color: '#a78bfa' }}>
+                          <button aria-label={`Model card for ${ev.model}`} onClick={() => navigate(`/model-card?model=${encodeURIComponent(ev.model)}`)} className="p-1.5 rounded-md transition-all hover:bg-violet-600/20" style={{ background: 'rgba(124,58,237,0.1)', border: '1px solid rgba(124,58,237,0.2)', color: '#a78bfa' }}>
                             <CreditCard size={11} />
                           </button>
                         )}

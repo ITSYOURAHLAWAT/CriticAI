@@ -1,3 +1,4 @@
+import { adminApi, adminError } from '../adminApi'
 import React, { useState, useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import axios from 'axios'
@@ -106,12 +107,12 @@ export default function Templates() {
     e.stopPropagation()
     if (!window.confirm('Are you sure you want to delete this custom template?')) return
     try {
-      await axios.delete(`${API_BASE}/templates/custom/${templateId}`)
+      await adminApi.delete(`/templates/custom/${templateId}`)
       toast.success('Custom template deleted')
       setTemplates((prev) => prev.filter((t) => t.id !== templateId))
       if (previewTemplate?.id === templateId) setPreviewTemplate(null)
     } catch (err) {
-      toast.error('Failed to delete template')
+      toast.error(adminError(err, 'Failed to delete template'))
     }
   }
 
@@ -177,7 +178,7 @@ export default function Templates() {
     }
 
     try {
-      const res = await axios.post(`${API_BASE}/templates/custom`, payload)
+      const res = await adminApi.post(`/templates/custom`, payload)
       toast.success('Custom template created!')
       setTemplates((prev) => [res.data, ...prev])
       setShowCreator(false)
@@ -197,7 +198,7 @@ export default function Templates() {
         prompts: ['', '', ''],
       })
     } catch (err) {
-      toast.error(err.response?.data?.detail || 'Failed to create template')
+      toast.error(adminError(err, err.response?.data?.detail || 'Failed to create template'))
     } finally {
       setSavingCustom(false)
     }
